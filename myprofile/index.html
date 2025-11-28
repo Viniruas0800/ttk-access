@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Your Profile</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #0a0a0a;
+            color: #ffffff;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            padding-top: max(1rem, env(safe-area-inset-top));
+            background-color: #0a0a0a;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            z-index: 10;
+        }
+
+        .header-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .header-icon:active {
+            opacity: 0.7;
+        }
+
+        .back-arrow {
+            font-size: 1.75rem;
+            line-height: 1;
+            color: #ffffff;
+        }
+
+        .menu-icon {
+            width: 1.5rem;
+            height: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            cursor: pointer;
+        }
+
+        .menu-line {
+            width: 100%;
+            height: 2px;
+            background-color: #ffffff;
+            border-radius: 1px;
+            transition: all 0.3s ease;
+        }
+
+        /* Main Content */
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem 0.75rem;
+            gap: 1.5rem;
+            overflow-y: auto;
+        }
+
+        /* Profile Section */
+        .profile-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            width: 64px;
+            height: 64px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .avatar-circle {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #b0b0b0 0%, #808080 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            object-fit: cover;
+        }
+
+        /* Added img styling for avatar images */
+        .avatar-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .avatar-silhouette {
+            width: 32px;
+            height: 32px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .avatar-silhouette::before {
+            content: '';
+            width: 16px;
+            height: 16px;
+            background-color: #b0b0b0;
+            border-radius: 50%;
+            position: absolute;
+            top: 7px;
+        }
+
+        .avatar-silhouette::after {
+            content: '';
+            width: 28px;
+            height: 18px;
+            background-color: #b0b0b0;
+            border-radius: 50% 50% 0 0;
+            position: absolute;
+            bottom: 0;
+        }
+
+        /* Reduced badge size for mobile (18px) */
+        .add-badge {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            bottom: 0;
+            right: 0;
+            box-shadow: 0 4px 12px rgba(0, 188, 212, 0.4);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .add-badge:active {
+            transform: scale(0.9);
+        }
+
+        .plus-icon {
+            color: #ffffff;
+            font-size: 0.875rem;
+            font-weight: 300;
+            line-height: 1;
+        }
+
+        .username {
+            font-size: 0.875rem;
+            color: #888888;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+
+        /* Completion section with compact spacing */
+        .completion-section {
+            width: 100%;
+            padding: 0 0.75rem;
+        }
+
+        /* Reduced section title and margins for mobile */
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+        }
+
+        /* Fade-out animation for hiding banner */
+        .completion-section.hidden {
+            animation: fadeOut 0.2s ease-out forwards;
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+            }
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.875rem;
+            width: 100%;
+        }
+
+        /* Responsive grid - 2 columns on larger screens */
+        @media (min-width: 640px) {
+            .cards-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 1rem;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .cards-grid {
+                gap: 1.5rem;
+                max-width: 600px;
+                margin: 0 auto;
+            }
+        }
+
+        /* Compact card styling for mobile */
+        .card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+            border-radius: 1rem;
+            padding: 1rem 0.875rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .card:active {
+            transform: scale(0.98);
+        }
+
+        @media (min-width: 768px) {
+            .card:hover {
+                border-color: rgba(255, 255, 255, 0.15);
+                box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
+            }
+        }
+
+        /* Reduced card icon wrapper size for mobile (36px) */
+        .card-icon-wrapper {
+            width: 44px;
+            height: 44px;
+            background-color: #000000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* Reduced icon size */
+        .card-icon {
+            width: 20px;
+            height: 20px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Reduced card title and description sizes */
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #ffffff;
+            letter-spacing: -0.3px;
+        }
+
+        .card-description {
+            font-size: 0.8125rem;
+            color: #999999;
+            line-height: 1.4;
+            font-weight: 400;
+        }
+
+        /* Compact button with 40px height */
+        .card-button {
+            width: 100%;
+            max-width: 100%;
+            padding: 0.625rem 1.5rem;
+            height: 40px;
+            background: linear-gradient(135deg, #ff4757 0%, #ee5a6f 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+            box-shadow: 0 4px 12px rgba(255, 71, 87, 0.3);
+            margin-top: 0.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-button:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 8px rgba(255, 71, 87, 0.2);
+        }
+
+        @media (min-width: 768px) {
+            .card-button:hover {
+                background: linear-gradient(135deg, #ff5566 0%, #ff4757 100%);
+                box-shadow: 0 6px 20px rgba(255, 71, 87, 0.4);
+            }
+
+            .card-button:active {
+                transform: scale(1);
+            }
+        }
+
+        /* Added status card styling for mobile-first responsiveness */
+        .profile-status-card {
+            width: calc(100% - 1.5rem);
+            max-width: 100%;
+            background: linear-gradient(135deg, #6b3a36 0%, #5a2e2a 100%);
+            border-radius: 1.5rem;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.25rem;
+            text-align: center;
+            box-shadow: 
+                inset 0 1px 2px rgba(255, 255, 255, 0.08),
+                0 8px 32px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            opacity: 0;
+            animation: slideUpFadeIn 0.25s ease-out forwards;
+            margin: 0 auto;
+        }
+
+        @keyframes slideUpFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .profile-status-card.hidden {
+            display: none;
+        }
+
+        /* Status card icon (stopwatch) */
+        .status-card-icon {
+            width: 3rem;
+            height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: #ff6b7a;
+        }
+
+        .status-card-icon svg {
+            width: 100%;
+            height: 100%;
+            stroke: currentColor;
+            stroke-width: 1.5;
+            fill: none;
+        }
+
+        /* Status card message text */
+        .status-card-message {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #e0e0e0;
+            line-height: 1.6;
+            letter-spacing: -0.2px;
+        }
+
+        /* Tablet and larger screens - increase card size and spacing */
+        @media (min-width: 640px) {
+            .profile-status-card {
+                width: 90%;
+                max-width: 500px;
+                padding: 2.5rem 2rem;
+                gap: 1.5rem;
+                border-radius: 2rem;
+            }
+
+            .status-card-icon {
+                width: 3.5rem;
+                height: 3.5rem;
+            }
+
+            .status-card-message {
+                font-size: 1.0625rem;
+                line-height: 1.7;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .profile-status-card {
+                width: 85%;
+                max-width: 550px;
+                padding: 3rem 2.5rem;
+                gap: 1.75rem;
+            }
+
+            .status-card-icon {
+                width: 4rem;
+                height: 4rem;
+            }
+
+            .status-card-message {
+                font-size: 1.125rem;
+                line-height: 1.8;
+            }
+        }
+
+        /* Added styles for hidden file inputs */
+        input[type="file"] {
+            display: none;
+        }
+
+        /* Added modal and overlay styles for image preview and success */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: #1a1a1a;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            max-width: 90vw;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .modal-preview-image {
+            width: 100%;
+            max-width: 300px;
+            height: auto;
+            max-height: 300px;
+            border-radius: 1rem;
+            margin: 0 auto 1.5rem;
+            display: block;
+            object-fit: contain;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .modal-button {
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+            min-width: 120px;
+        }
+
+        .modal-button-primary {
+            background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 188, 212, 0.3);
+        }
+
+        .modal-button-primary:active {
+            transform: scale(0.95);
+        }
+
+        @media (min-width: 768px) {
+            .modal-button-primary:hover {
+                box-shadow: 0 6px 20px rgba(0, 188, 212, 0.4);
+            }
+
+            .modal-button-primary:active {
+                transform: scale(1);
+            }
+        }
+
+        .modal-button-secondary {
+            background-color: #333333;
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-button-secondary:active {
+            transform: scale(0.95);
+        }
+
+        @media (min-width: 768px) {
+            .modal-button-secondary:hover {
+                background-color: #444444;
+            }
+
+            .modal-button-secondary:active {
+                transform: scale(1);
+            }
+        }
+
+        /* Added spinner for upload progress */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #00bcd4;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 0.5rem;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .upload-status {
+            text-align: center;
+            color: #00bcd4;
+            font-size: 0.95rem;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .upload-status.active {
+            display: block;
+        }
+
+        /* Tablet and Desktop Adjustments */
+        @media (min-width: 640px) {
+            .container {
+                padding: 1.5rem;
+                gap: 2rem;
+            }
+
+            .avatar-wrapper {
+                width: 80px;
+                height: 80px;
+            }
+
+            .avatar-silhouette {
+                width: 40px;
+                height: 40px;
+            }
+
+            .avatar-silhouette::before {
+                width: 20px;
+                height: 20px;
+                top: 8px;
+            }
+
+            .avatar-silhouette::after {
+                width: 35px;
+                height: 22px;
+            }
+
+            .add-badge {
+                width: 32px;
+                height: 32px;
+            }
+
+            .plus-icon {
+                font-size: 1rem;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .card {
+                padding: 1.5rem 1.25rem;
+                gap: 1rem;
+                border-radius: 1.25rem;
+            }
+
+            .card-icon-wrapper {
+                width: 64px;
+                height: 64px;
+            }
+
+            .card-icon {
+                width: 32px;
+                height: 32px;
+            }
+
+            .card-title {
+                font-size: 1.125rem;
+            }
+
+            .card-description {
+                font-size: 0.9375rem;
+            }
+
+            .card-button {
+                padding: 0.75rem 2rem;
+                font-size: 0.9375rem;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                padding: 2rem;
+                gap: 2.5rem;
+            }
+
+            .avatar-wrapper {
+                width: 120px;
+                height: 120px;
+            }
+
+            .avatar-silhouette {
+                width: 60px;
+                height: 60px;
+            }
+
+            .avatar-silhouette::before {
+                width: 30px;
+                height: 30px;
+                top: 12px;
+            }
+
+            .avatar-silhouette::after {
+                width: 52px;
+                height: 35px;
+            }
+
+            .add-badge {
+                width: 40px;
+                height: 40px;
+            }
+
+            .plus-icon {
+                font-size: 1.25rem;
+            }
+
+            .profile-section {
+                margin-top: 1.5rem;
+                gap: 1rem;
+            }
+
+            .username {
+                font-size: 1rem;
+            }
+
+            .section-title {
+                font-size: 1.75rem;
+                margin-bottom: 2rem;
+            }
+
+            .card {
+                padding: 2rem 1.5rem;
+                gap: 1.5rem;
+                border-radius: 1.5rem;
+            }
+
+            .card-icon-wrapper {
+                width: 100px;
+                height: 100px;
+            }
+
+            .card-icon {
+                width: 48px;
+                height: 48px;
+            }
+
+            .card-title {
+                font-size: 1.25rem;
+            }
+
+            .card-description {
+                font-size: 1rem;
+            }
+
+            .card-button {
+                padding: 0.875rem 2rem;
+                font-size: 1rem;
+            }
+        }
+
+        /* Scrollbar styling for desktop */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #333333;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555555;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-icon">
+            <span class="back-arrow">‹</span>
+        </div>
+        <div class="header-icon">
+            <div class="menu-icon">
+                <div class="menu-line"></div>
+                <div class="menu-line"></div>
+                <div class="menu-line"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Profile Section -->
+        <div class="profile-section">
+            <div class="avatar-wrapper" id="avatarWrapper">
+                <div class="avatar-circle" id="avatarCircle">
+                    <div class="avatar-silhouette" id="avatarSilhouette"></div>
+                </div>
+                <div class="add-badge" id="addBadge" role="button" tabindex="0" aria-label="Add profile picture">
+                    <span class="plus-icon">+</span>
+                </div>
+            </div>
+            <div class="username" id="usernameDisplay">@username</div>
+        </div>
+
+        <!-- Added status card container that appears after document upload -->
+        <div class="profile-status-card hidden" id="profileStatusCard" role="status" aria-live="polite" aria-hidden="true">
+            <div class="status-card-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <!-- Stopwatch icon -->
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                    <line x1="12" y1="2" x2="12" y2="4"></line>
+                </svg>
+            </div>
+            <p class="status-card-message">Your information is being analyzed. Please allow 3 to 5 business days for processing.</p>
+        </div>
+
+        <!-- Completion section with ID for hiding banner -->
+        <div class="completion-section" id="completionSection">
+            <h2 class="section-title">Complete your profile</h2>
+            
+            <div class="cards-grid">
+                <!-- Card 1: Submit Documents -->
+                <div class="card">
+                    <div class="card-icon-wrapper">
+                        <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <!-- Document icon with papers -->
+                            <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+                            <polyline points="13 2 13 9 20 9"></polyline>
+                            <line x1="9" y1="13" x2="15" y2="13"></line>
+                            <line x1="9" y1="17" x2="15" y2="17"></line>
+                            <path d="M16 6h-2v4" stroke="currentColor" stroke-width="1.5" fill="none"></path>
+                            <path d="M18 6h2v4" stroke="currentColor" stroke-width="1.5" fill="none"></path>
+                        </svg>
+                    </div>
+                    <h3 class="card-title">Submit your documents</h3>
+                    <p class="card-description">to approve your account.</p>
+                    <button class="card-button" id="uploadDocsButton">Upload</button>
+                </div>
+
+                <!-- Card 2: Add Name -->
+                <div class="card">
+                    <div class="card-icon-wrapper">
+                        <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <!-- Pencil/Edit icon -->
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="card-title">Add a name</h3>
+                    <p class="card-description">Add your full name or a<br>nickname you go by.</p>
+                    <button class="card-button" id="addNameButton">Add name</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Added file input for profile picture -->
+    <input type="file" id="profileImageInput" accept="image/*" aria-label="Select profile image">
+
+    <!-- Added file input for documents -->
+    <input type="file" id="documentsInput" accept="image/*" multiple aria-label="Select document images">
+
+    <!-- Added image preview modal -->
+    <div class="modal-overlay" id="previewModal">
+        <div class="modal-content">
+            <div class="modal-header">Confirm Image</div>
+            <img id="previewImage" class="modal-preview-image" alt="Image preview">
+            <div class="modal-buttons">
+                <button class="modal-button modal-button-primary" id="confirmImageButton">Confirm</button>
+                <button class="modal-button modal-button-secondary" id="cancelImageButton">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Added success modal -->
+    <div class="modal-overlay" id="successModal">
+        <div class="modal-content">
+            <div class="modal-header">Registration Complete</div>
+            <p style="color: #cccccc; text-align: center; font-size: 1rem; line-height: 1.6; margin-bottom: 2rem;">
+                Please wait while your documents are reviewed for account approval; this process may take 3 to 5 business days.
+            </p>
+            <div class="upload-status" id="uploadStatus">
+                <span class="spinner"></span>Processing...
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-button modal-button-primary" id="successOkButton" style="width: 100%;">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===========================
+        // Utility Functions
+        // ===========================
+
+        // Convert file to base64
+        function toBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        // Save data to localStorage
+        function saveToLocalStorage(key, data) {
+            try {
+                localStorage.setItem(key, JSON.stringify(data));
+                return true;
+            } catch (e) {
+                console.error('[v0] Error saving to localStorage:', e);
+                return false;
+            }
+        }
+
+        // Load data from localStorage
+        function loadFromLocalStorage(key) {
+            try {
+                const data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : null;
+            } catch (e) {
+                console.error('[v0] Error loading from localStorage:', e);
+                return null;
+            }
+        }
+
+        // Open file picker
+        function openPicker(inputElement) {
+            inputElement.click();
+        }
+
+        // Validate image file
+        function validateImageFile(file) {
+            const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+            const maxSize = 5 * 1024 * 1024; // 5MB
+
+            if (!validTypes.includes(file.type)) {
+                alert('Please select a valid image file (JPG, PNG, GIF, or WebP).');
+                return false;
+            }
+
+            if (file.size > maxSize) {
+                alert('File size exceeds 5MB. Please select a smaller image.');
+                return false;
+            }
+
+            return true;
+        }
+
+        function hasUploadedDocuments() {
+            const docs = loadFromLocalStorage('uploaded_documents');
+            return docs && Array.isArray(docs) && docs.length > 0;
+        }
+
+        function hideCompleteProfileBanner() {
+            const section = document.getElementById('completionSection');
+            if (section && !section.classList.contains('hidden')) {
+                section.classList.add('hidden');
+                section.setAttribute('aria-hidden', 'true');
+                // Remove from flow after animation completes
+                setTimeout(() => {
+                    section.style.display = 'none';
+                }, 200);
+            }
+        }
+
+        function showProfileStatusCard() {
+            const card = document.getElementById('profileStatusCard');
+            if (card) {
+                card.classList.remove('hidden');
+                card.setAttribute('aria-hidden', 'false');
+            }
+        }
+
+        function hideProfileStatusCard() {
+            const card = document.getElementById('profileStatusCard');
+            if (card) {
+                card.classList.add('hidden');
+                card.setAttribute('aria-hidden', 'true');
+            }
+        }
+
+        // ===========================
+        // Profile Image Upload
+        // ===========================
+
+        const profileImageInput = document.getElementById('profileImageInput');
+        const previewModal = document.getElementById('previewModal');
+        const previewImage = document.getElementById('previewImage');
+        const confirmImageButton = document.getElementById('confirmImageButton');
+        const cancelImageButton = document.getElementById('cancelImageButton');
+        const addBadge = document.getElementById('addBadge');
+        const avatarCircle = document.getElementById('avatarCircle');
+        const avatarSilhouette = document.getElementById('avatarSilhouette');
+
+        // Load profile image on page load
+        function loadProfileImage() {
+            const savedImage = loadFromLocalStorage('user_profile_image');
+            if (savedImage) {
+                const img = document.createElement('img');
+                img.src = savedImage;
+                img.alt = 'User profile picture';
+                avatarCircle.innerHTML = '';
+                avatarCircle.appendChild(img);
+            }
+        }
+
+        // Open profile image picker
+        addBadge.addEventListener('click', function() {
+            openPicker(profileImageInput);
+        });
+
+        addBadge.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openPicker(profileImageInput);
+            }
+        });
+
+        // Handle profile image selection
+        profileImageInput.addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (!validateImageFile(file)) {
+                profileImageInput.value = '';
+                return;
+            }
+
+            try {
+                const base64 = await toBase64(file);
+                previewImage.src = base64;
+                previewModal.classList.add('active');
+            } catch (error) {
+                console.error('[v0] Error reading file:', error);
+                alert('Error reading image. Please try again.');
+                profileImageInput.value = '';
+            }
+        });
+
+        // Confirm and save profile image
+        confirmImageButton.addEventListener('click', function() {
+            const imageData = previewImage.src;
+            saveToLocalStorage('user_profile_image', imageData);
+
+            // Update avatar display
+            const img = document.createElement('img');
+            img.src = imageData;
+            img.alt = 'User profile picture';
+            avatarCircle.innerHTML = '';
+            avatarCircle.appendChild(img);
+
+            previewModal.classList.remove('active');
+            profileImageInput.value = '';
+        });
+
+        // Cancel image preview
+        cancelImageButton.addEventListener('click', function() {
+            previewModal.classList.remove('active');
+            profileImageInput.value = '';
+        });
+
+        // Close modal when clicking overlay (not modal content)
+        previewModal.addEventListener('click', function(e) {
+            if (e.target === previewModal) {
+                cancelImageButton.click();
+            }
+        });
+
+        // ===========================
+        // Documents Upload
+        // ===========================
+
+        const documentsInput = document.getElementById('documentsInput');
+        const uploadDocsButton = document.getElementById('uploadDocsButton');
+        const successModal = document.getElementById('successModal');
+        const successOkButton = document.getElementById('successOkButton');
+        const uploadStatus = document.getElementById('uploadStatus');
+
+        // Open documents picker
+        uploadDocsButton.addEventListener('click', function() {
+            openPicker(documentsInput);
+        });
+
+        // Handle documents selection and upload
+        documentsInput.addEventListener('change', async function(e) {
+            const files = e.target.files;
+            if (files.length === 0) return;
+
+            // Validate all files
+            for (let file of files) {
+                if (!validateImageFile(file)) {
+                    documentsInput.value = '';
+                    return;
+                }
+            }
+
+            try {
+                uploadStatus.classList.add('active');
+
+                // Convert all files to base64
+                const base64Promises = Array.from(files).map(file => toBase64(file));
+                const base64Documents = await Promise.all(base64Promises);
+
+                // Save to localStorage
+                saveToLocalStorage('uploaded_documents', base64Documents);
+
+                uploadStatus.classList.remove('active');
+                hideCompleteProfileBanner();
+                
+                setTimeout(() => {
+                    showProfileStatusCard();
+                }, 200);
+                
+                setTimeout(() => {
+                    successModal.classList.add('active');
+                }, 200);
+
+                documentsInput.value = '';
+            } catch (error) {
+                console.error('[v0] Error processing documents:', error);
+                uploadStatus.classList.remove('active');
+                alert('Error processing images. Please try again.');
+                documentsInput.value = '';
+            }
+        });
+
+        // Close success modal
+        successOkButton.addEventListener('click', function() {
+            successModal.classList.remove('active');
+        });
+
+        // Close modal when clicking overlay (not modal content)
+        successModal.addEventListener('click', function(e) {
+            if (e.target === successModal) {
+                successOkButton.click();
+            }
+        });
+
+        // ===========================
+        // Header interactions
+        // ===========================
+
+        document.querySelectorAll('.header-icon').forEach(icon => {
+            icon.addEventListener('click', function(e) {
+                e.preventDefault();
+            });
+        });
+
+        // Menu icon animation on click
+        const menuIcon = document.querySelector('.menu-icon');
+        menuIcon.addEventListener('click', function() {
+            this.style.opacity = '0.7';
+            setTimeout(() => {
+                this.style.opacity = '1';
+            }, 150);
+        });
+
+        // ===========================
+        // Load and display username from localStorage
+        // ===========================
+
+        function loadUsername() {
+            const username = localStorage.getItem('username');
+            const usernameDisplay = document.getElementById('usernameDisplay');
+
+            if (username && usernameDisplay) {
+                usernameDisplay.textContent = `@${username}`;
+                console.log('[Profile] Username loaded:', username);
+            } else if (!username) {
+                console.warn('[Profile] No username found in localStorage');
+                // Keep default @username if no email was entered
+            }
+        }
+
+        // ===========================
+        // Initialize on page load
+        // ===========================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUsername();
+            loadProfileImage();
+
+            if (hasUploadedDocuments()) {
+                hideCompleteProfileBanner();
+                showProfileStatusCard();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok for Reviewrs - Log in</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #ffffff;
+            color: #161823;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 24px 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Logo */
+        .logo {
+            margin-bottom: 80px;
+        }
+
+        .logo img {
+            height: 40px;
+            width: auto;
+        }
+
+        /* Main Content */
+        .content {
+            flex: 1;
+        }
+
+        .heading {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            line-height: 1.2;
+        }
+
+        .heading .highlight {
+            color: #EE1D52;
+        }
+
+        .subheading {
+            font-size: 16px;
+            color: #161823;
+            margin-bottom: 48px;
+            line-height: 1.5;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .form-link {
+            color: #4F7EFF;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .form-link:hover {
+            text-decoration: underline;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px;
+            font-size: 16px;
+            border: 1px solid #E8E8E8;
+            border-radius: 8px;
+            background-color: #F8F8F8;
+            transition: border-color 0.3s;
+        }
+
+        .form-input::placeholder {
+            color: #A8A8A8;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #161823;
+            background-color: #ffffff;
+        }
+
+        .form-input.error {
+            border-color: #EE1D52;
+        }
+
+        .error-message {
+            color: #EE1D52;
+            font-size: 14px;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            opacity: 0.5;
+            user-select: none;
+            font-size: 20px;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(90deg, #EE1D52 0%, #FE5B8A 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 32px;
+            transition: opacity 0.3s;
+        }
+
+        .submit-button:hover {
+            opacity: 0.9;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: auto;
+            padding-top: 48px;
+        }
+
+        .language-selector {
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        .language-select {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 16px;
+            border: 1px solid #E8E8E8;
+            border-radius: 8px;
+            background-color: #ffffff;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23161823' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 14px;
+            color: #8A8A8A;
+            align-items: center;
+        }
+
+        .footer-links a {
+            color: #8A8A8A;
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            color: #161823;
+        }
+
+        .footer-links .separator {
+            color: #E8E8E8;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 640px) {
+            .container {
+                padding: 0px 16px;
+            }
+
+            .logo {
+                margin-bottom: 60px;
+            }
+
+            .logo img {
+                height: 140px;
+            }
+
+            .heading {
+                font-size: 28px;
+                margin-bottom: 20px;
+            }
+
+            .subheading {
+                font-size: 15px;
+                margin-bottom: 40px;
+            }
+
+            .form-label,
+            .form-link,
+            .form-input {
+                font-size: 15px;
+            }
+
+            .submit-button {
+                margin-top: 24px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .heading {
+                font-size: 24px;
+            }
+
+            .footer-links {
+                gap: 12px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Logo -->
+        <header class="logo">
+            <img src="https://i.postimg.cc/L6nrGr74/tiktok-shop-logo-brandlogos-net-5ewfz-512x512.png" alt="TikTok Shop Logo">
+        </header>
+
+        <!-- Main Content -->
+        <main class="content">
+            <h1 class="heading">
+                <span class="highlight">Log in</span> to your TikTok for Reviewrs account.
+            </h1>
+
+            <p class="subheading">
+                Click here to access TikTok Game to rate TikTok Shop Ads.
+            </p>
+
+            <!-- Login Form -->
+            <form id="login-form">
+                <div class="form-group">
+                    <div class="form-label">
+                        <span>Email</span>
+                        <a href="#" class="form-link">Use phone</a>
+                    </div>
+                    <input
+                        type="email"
+                        class="form-input"
+                        placeholder="Enter your email address"
+                        aria-label="Email address"
+                        id="email-input"
+                        required
+                    >
+                    <div class="error-message" id="email-error">Please enter a valid email address</div>
+                </div>
+
+                <div class="form-group">
+                    <div class="form-label">
+                        <span>Password</span>
+                    </div>
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            class="form-input"
+                            placeholder="Enter your password"
+                            aria-label="Password"
+                            id="password-input"
+                            required
+                        >
+                        <span class="password-toggle" onclick="togglePassword()">👁️</span>
+                    </div>
+                    <div class="error-message" id="password-error">Please enter your password</div>
+                </div>
+
+                <button type="submit" class="submit-button">
+                    Log in
+                </button>
+            </form>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="language-selector">
+                <select class="language-select" aria-label="Select language">
+                    <option value="en">English</option>
+                    <option value="es">Español</option>
+                    <option value="fr">Français</option>
+                    <option value="de">Deutsch</option>
+                    <option value="ja">日本語</option>
+                </select>
+            </div>
+
+            <nav class="footer-links">
+                <a href="#">TikTok for Reviewrs</a>
+                <span class="separator">|</span>
+                <a href="#">Help</a>
+                <span class="separator">|</span>
+                <a href="#">Terms & Policies</a>
+            </nav>
+        </footer>
+    </div>
+
+    <script>
+        function togglePassword() {
+            const passwordInput = document.getElementById('password-input');
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+        }
+
+        // Email validation function
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        // Extract username from email (part before @)
+        function extractUsername(email) {
+            return email.split('@')[0];
+        }
+
+        // Show error message
+        function showError(inputId, errorId) {
+            const input = document.getElementById(inputId);
+            const error = document.getElementById(errorId);
+            input.classList.add('error');
+            error.classList.add('show');
+        }
+
+        // Hide error message
+        function hideError(inputId, errorId) {
+            const input = document.getElementById(inputId);
+            const error = document.getElementById(errorId);
+            input.classList.remove('error');
+            error.classList.remove('show');
+        }
+
+        // Handle form submission to redirect to main index.html
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginForm = document.getElementById('login-form');
+            const emailInput = document.getElementById('email-input');
+            const passwordInput = document.getElementById('password-input');
+
+            // Remove error styling when user types
+            emailInput.addEventListener('input', function() {
+                hideError('email-input', 'email-error');
+            });
+
+            passwordInput.addEventListener('input', function() {
+                hideError('password-input', 'password-error');
+            });
+
+            loginForm.addEventListener('submit', function(event) {
+                event.preventDefault(); // Prevent default form submission
+
+                const email = emailInput.value.trim();
+                const password = passwordInput.value.trim();
+                let hasError = false;
+
+                // Validate email
+                if (!email || !isValidEmail(email)) {
+                    showError('email-input', 'email-error');
+                    hasError = true;
+                } else {
+                    hideError('email-input', 'email-error');
+                }
+
+                // Validate password
+                if (!password) {
+                    showError('password-input', 'password-error');
+                    hasError = true;
+                } else {
+                    hideError('password-input', 'password-error');
+                }
+
+                // If validation passes, store email and redirect
+                if (!hasError) {
+                    // Store full email in localStorage
+                    localStorage.setItem('userEmail', email);
+
+                    // Extract and store username (part before @)
+                    const username = extractUsername(email);
+                    localStorage.setItem('username', username);
+
+                    console.log('[Login] Email stored:', email);
+                    console.log('[Login] Username extracted:', username);
+
+                    // Redirect with loading animation parameter
+                    window.location.href = '../index.html?fromLogin=true';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

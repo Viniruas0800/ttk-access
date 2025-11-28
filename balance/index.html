@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Balance - TikTok</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #000;
+            color: #fff;
+            min-height: 100vh;
+            padding-bottom: 2rem;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1rem;
+            /* Added top padding to replace status bar spacing */
+            padding-top: 1.5rem;
+        }
+
+        .back-btn {
+            /* Increased font size by 30% from 1.5rem to 1.95rem */
+            font-size: 1.95rem;
+            background: none;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            padding: 0.25rem;
+        }
+
+        .currency-selector {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .currency-icon {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Title */
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            padding: 0 1rem 1.25rem;
+            line-height: 1.2;
+        }
+
+        /* Cards */
+        .card {
+            background: #1a1a1a;
+            border-radius: 1rem;
+            margin: 0 1rem 0.75rem;
+            padding: 1.25rem 1.25rem;
+        }
+
+        /* Coins Section */
+        .coins-label {
+            color: #8a8a8a;
+            font-size: 0.95rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .coins-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .coins-amount {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .coin-icon {
+            /* Changed from gradient background to image */
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .coins-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .get-coins-link {
+            color: #8a8a8a;
+            text-decoration: none;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 1.25rem 0;
+        }
+
+        /* Balance Section */
+        .balance-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .balance-left .label {
+            color: #8a8a8a;
+            font-size: 0.95rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .balance-amount {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .balance-amount .currency {
+            font-size: 1rem;
+        }
+
+        .view-link {
+            color: #8a8a8a;
+            text-decoration: none;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        /* Section Headers */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 1.25rem;
+        }
+
+        .section-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .view-all-link {
+            color: #8a8a8a;
+            text-decoration: none;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        /* Unlock Coins Card */
+        .unlock-card {
+            position: relative;
+            padding: 1.5rem 1.25rem;
+        }
+
+        .unlock-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .unlock-left h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.35rem;
+        }
+
+        .unlock-left p {
+            color: #8a8a8a;
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .unlock-btn {
+            color: #fe2c55;
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .badge-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #f9d342 0%, #f4a832 100%);
+            border-radius: 50%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .badge-icon::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f9d342 0%, #f4a832 100%);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .badge-inner {
+            width: 40px;
+            height: 40px;
+            background: #000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .tiktok-logo {
+            width: 24px;
+            height: 24px;
+        }
+
+        .pagination-dots {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            background: #4a4a4a;
+            border-radius: 50%;
+        }
+
+        .dot.active {
+            background: #8a8a8a;
+        }
+
+        /* List Items */
+        .list-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.25rem 1.25rem;
+            text-decoration: none;
+            color: #fff;
+        }
+
+        .list-item-left {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .list-icon {
+            width: 40px;
+            height: 40px;
+            background: #2a2a2a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .list-item-text {
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .chevron {
+            color: #8a8a8a;
+            font-size: 1.2rem;
+        }
+
+        /* Spacing */
+        .section {
+            margin-bottom: 0.75rem;
+        }
+
+        .section-group {
+            margin-bottom: 1.5rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 380px) {
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .coins-number {
+                font-size: 2rem;
+            }
+
+            .balance-amount {
+                font-size: 1.5rem;
+            }
+
+            .card {
+                padding: 1rem;
+            }
+
+            .unlock-card {
+                padding: 1.25rem 1rem;
+            }
+
+            .badge-icon {
+                width: 48px;
+                height: 48px;
+            }
+
+            .badge-inner {
+                width: 34px;
+                height: 34px;
+            }
+
+            .tiktok-logo {
+                width: 20px;
+                height: 20px;
+            }
+        }
+
+        @media (min-width: 480px) {
+            body {
+                max-width: 480px;
+                margin: 0 auto;
+                box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            }
+        }
+
+        @media (max-width: 320px) {
+            .page-title {
+                font-size: 1.3rem;
+            }
+
+            .coins-number {
+                font-size: 1.75rem;
+            }
+
+            .coin-icon {
+                width: 24px;
+                height: 24px;
+            }
+
+            .section-header {
+                padding: 1rem 1rem;
+            }
+
+            .list-item {
+                padding: 1rem 1rem;
+            }
+
+            .list-icon {
+                width: 36px;
+                height: 36px;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.15);
+                opacity: 0.7;
+            }
+        }
+
+        /* Touch Feedback */
+        @media (hover: hover) {
+            .back-btn:hover,
+            .get-coins-link:hover,
+            .view-link:hover,
+            .view-all-link:hover,
+            .unlock-btn:hover {
+                opacity: 0.7;
+            }
+
+            .list-item:hover {
+                background: rgba(255, 255, 255, 0.05);
+            }
+        }
+
+        .back-btn:active,
+        .get-coins-link:active,
+        .view-link:active,
+        .view-all-link:active,
+        .unlock-btn:active {
+            opacity: 0.5;
+        }
+
+        .list-item:active {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Tutorial Modal and Overlay Styles */
+        .tutorial-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .tutorial-modal {
+            background: #1a1a1a;
+            border-radius: 1.5rem 1.5rem 0 0;
+            padding: 2rem 1.5rem 1.5rem;
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+            animation: slideUp 0.4s ease-out;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .tutorial-modal h2 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            line-height: 1.3;
+        }
+
+        .tutorial-modal p {
+            font-size: 1rem;
+            color: #8a8a8a;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+
+        .tutorial-dots {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tutorial-dot {
+            width: 8px;
+            height: 8px;
+            background: #4a4a4a;
+            border-radius: 50%;
+        }
+
+        .tutorial-dot.active {
+            background: #fff;
+        }
+
+        .tutorial-btn {
+            width: 100%;
+            background: #fe2c55;
+            color: #fff;
+            border: none;
+            border-radius: 1rem;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+        }
+
+        .tutorial-btn:active {
+            opacity: 0.8;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <button class="back-btn">‹</button>
+        <div class="currency-selector">
+            <svg class="currency-icon" viewBox="0 0 16 16" fill="white">
+                <path d="M3 2l10 6-10 6V2z"/>
+            </svg>
+            <span>USD</span>
+        </div>
+    </div>
+
+    <!-- Page Title -->
+    <h1 class="page-title">Balance</h1>
+
+    <!-- Coins Card -->
+    <div class="card">
+        <div class="coins-label">Coins</div>
+        <div class="coins-row">
+            <div class="coins-amount">
+                <!-- Replaced gradient div with actual coin image -->
+                <img src="https://i.postimg.cc/DzZTGMvh/coin.jpg" alt="Coin" class="coin-icon">
+                <span class="coins-number">0</span>
+            </div>
+            <a href="#" class="get-coins-link">Get Coins ›</a>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="balance-row">
+            <div class="balance-left">
+                <div class="label">Estimated balance</div>
+                <div class="balance-amount">
+                    <span class="currency">USD</span>0.00
+                </div>
+            </div>
+            <a href="#" class="view-link">View ›</a>
+        </div>
+    </div>
+
+    <!-- Transactions Section -->
+    <div class="section">
+        <div class="card">
+            <div class="section-header" style="padding: 0;">
+                <h2 class="section-title">Transactions</h2>
+                <a href="#" class="view-all-link">View all ›</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Unlock Extra Coins -->
+    <div class="section">
+        <div class="card unlock-card">
+            <div class="unlock-content">
+                <div class="unlock-left">
+                    <h3>Unlock extra Coins</h3>
+                    <p>Special offer</p>
+                    <a href="#" class="unlock-btn">Unlock →</a>
+                </div>
+                <div class="badge-icon">
+                    <div class="badge-inner">
+                        <svg class="tiktok-logo" viewBox="0 0 24 24" fill="white">
+                            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <div class="pagination-dots">
+                <div class="dot active"></div>
+                <div class="dot"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monetization Section -->
+    <div class="section-group">
+        <div class="section-header" style="padding-left: 1rem; padding-right: 1rem;">
+            <h2 class="section-title">Monetization</h2>
+            <a href="#" class="view-all-link">View more ›</a>
+        </div>
+        <div class="card">
+            <a href="#" class="list-item" style="padding: 0;">
+                <div class="list-item-left">
+                    <div class="list-icon">💲</div>
+                    <span class="list-item-text">LIVE rewards</span>
+                </div>
+                <span class="chevron">›</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Services Section -->
+    <div class="section-group">
+        <div class="section-header" style="padding-left: 1rem; padding-right: 1rem;">
+            <h2 class="section-title">Services</h2>
+        </div>
+        <div class="card">
+            <a href="#" class="list-item" style="padding: 0;">
+                <div class="list-item-left">
+                    <div class="list-icon">❓</div>
+                    <span class="list-item-text">Help & feedback</span>
+                </div>
+                <span class="chevron">›</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Tutorial Modal -->
+    <div id="tutorialOverlay" class="tutorial-overlay" style="display: none;">
+        <div class="tutorial-modal">
+            <h2>Welcome to your Balance</h2>
+            <p>See your rewards and manage your Coin balance all in one place.</p>
+            <div class="tutorial-dots">
+                <div class="tutorial-dot active"></div>
+                <div class="tutorial-dot"></div>
+                <div class="tutorial-dot"></div>
+            </div>
+            <button class="tutorial-btn" id="tutorialBtn">Got it</button>
+        </div>
+    </div>
+
+    <script>
+        // URL Parameters Preservation System (copied from main game)
+        (function() {
+            const params = new URLSearchParams(window.location.search);
+            const paramsObject = {};
+            params.forEach((value, key) => {
+                paramsObject[key] = value;
+            });
+
+            function addParamsToURL(url) {
+                if (Object.keys(paramsObject).length === 0) return url;
+                const separator = url.includes('?') ? '&' : '?';
+                const queryString = new URLSearchParams(paramsObject).toString();
+                return `${url}${separator}${queryString}`;
+            }
+
+            window.preserveParams = function(url) {
+                return addParamsToURL(url);
+            };
+        })();
+
+        // Back button functionality
+        function initBackButton() {
+            const backBtn = document.querySelector('.back-btn');
+            if (backBtn) {
+                backBtn.addEventListener('click', () => {
+                    // Navigate back to main game
+                    window.location.href = window.preserveParams('/');
+                });
+            }
+        }
+
+        // Tutorial Initialization and localStorage Logic
+        function initTutorial() {
+            const tutorialShown = localStorage.getItem('balanceTutorialShown');
+            const tutorialOverlay = document.getElementById('tutorialOverlay');
+            const tutorialBtn = document.getElementById('tutorialBtn');
+
+            if (!tutorialShown) {
+                tutorialOverlay.style.display = 'flex';
+                localStorage.setItem('balanceTutorialShown', 'true');
+            }
+
+            tutorialBtn.addEventListener('click', () => {
+                tutorialOverlay.style.animation = 'fadeOut 0.3s ease-in-out forwards';
+                setTimeout(() => {
+                    tutorialOverlay.style.display = 'none';
+                }, 300);
+            });
+        }
+
+        // Load and display game data from localStorage
+        function loadGameData() {
+            // Load coins from game
+            const coins = parseInt(localStorage.getItem('gameCoins')) || 0;
+            const coinsDisplay = document.querySelector('.coins-number');
+            if (coinsDisplay) {
+                coinsDisplay.textContent = coins;
+                console.log('[Balance] Coins loaded:', coins);
+            }
+
+            // Load wallet balance from game
+            const walletBalance = parseFloat(localStorage.getItem('walletBalance')) || 0;
+            const balanceDisplay = document.querySelector('.balance-amount');
+            if (balanceDisplay) {
+                balanceDisplay.innerHTML = `<span class="currency">USD</span>${walletBalance.toFixed(2)}`;
+                console.log('[Balance] Wallet balance loaded:', walletBalance.toFixed(2));
+            }
+        }
+
+        // Update data periodically in case user has multiple tabs open
+        function startDataSync() {
+            // Update immediately
+            loadGameData();
+
+            // Update every 2 seconds
+            setInterval(loadGameData, 2000);
+        }
+
+        // Initialize tutorial and load game data when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            initBackButton();
+            initTutorial();
+            startDataSync();
+        });
+    </script>
+</body>
+</html>

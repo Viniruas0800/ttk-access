@@ -1,0 +1,3982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Basic Vertical Jump Game</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="shortcut icon" type="image/png" href="favicon.png">
+
+    <!-- Apple Touch Icon (for iOS home screen) -->
+    <link rel="apple-touch-icon" href="favicon.png">
+
+    <!-- Android/Chrome -->
+    <link rel="icon" sizes="192x192" href="favicon.png">
+    <link rel="icon" sizes="512x512" href="favicon.png">
+
+    <!-- PWA Meta Tags -->
+     <!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1399754184901156');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1399754184901156&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+    <meta name="theme-color" content="#010002">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Jump Game">
+    <style>
+        @font-face {
+            font-family: 'TikTokSans';
+            src: url('fonts/static/TikTokSans_18pt-Regular.ttf') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+        }
+        
+        @font-face {
+            font-family: 'TikTokSans';
+            src: url('fonts/static/TikTokSans_18pt-SemiBold.ttf') format('truetype');
+            font-weight: 600;
+            font-style: normal;
+        }
+        
+        @font-face {
+            font-family: 'TikTokSans';
+            src: url('fonts/static/TikTokSans_18pt-Medium.ttf') format('truetype');
+            font-weight: 500;
+            font-style: normal;
+        }
+        
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #010002;
+            touch-action: none;
+            font-family: 'TikTokSans', Arial, sans-serif;
+        }
+        #game {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            margin: 0 auto;
+            position: relative;
+            z-index: 0;
+        }
+        #score {
+            position: absolute;
+            top: 30px;
+            left: 10px;
+            font-family: 'TikTokSans', Arial, sans-serif;
+            font-weight: 600;
+            font-size: 20px;
+            color: #FFFFFF;
+            pointer-events: none;
+            background: rgba(255, 255, 255, 0.165);
+            padding: 6px 10px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            z-index: 100;
+        }
+        #lives {
+            position: absolute;
+            top: 58px;
+            right: 10px;
+            font-family: 'TikTokSans', Arial, sans-serif;
+            font-weight: 600;
+            font-size: 20px;
+            pointer-events: none;
+            background: rgba(255, 255, 255, 0.165);
+            padding: 4px 8px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            z-index: 100;
+        }
+        #wallet {
+            position: absolute;
+            top: 73px;
+            left: 10px;
+            font-family: 'TikTokSans', Arial, sans-serif;
+            font-weight: 600;
+            font-size: 20px;
+            color: #FFFFFF;
+            pointer-events: none;
+            background: rgba(255, 255, 255, 0.165);
+            padding: 4px 8px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            z-index: 100;
+        }
+        #coins {
+            position: absolute;
+            top: 98px;
+            right: 10px;
+            font-family: 'TikTokSans', Arial, sans-serif;
+            font-weight: 600;
+            font-size: 20px;
+            color: #FFFFFF;
+            pointer-events: none;
+            background: rgba(255, 255, 255, 0.165);
+            padding: 4px 8px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            z-index: 100;
+        }
+        #retry {
+            position: absolute;
+            top: 95px;
+            left: 10px;
+            pointer-events: auto;
+            background: transparent;
+            padding: 0;
+            border: none;
+            outline: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            cursor: pointer;
+            transition: opacity 0.3s, transform 0.2s;
+        }
+        #retry:hover {
+            opacity: 0.8;
+            transform: scale(1.05);
+        }
+        #retry:active {
+            transform: scale(0.95);
+        }
+        #retry img {
+            width: 90px;
+            height: 90px;
+            object-fit: contain;
+        }
+        #retry.clicked {
+            animation: retryPulse 0.4s ease-out;
+        }
+        @keyframes retryPulse {
+            0% {
+                transform: scale(1);
+                filter: brightness(1);
+            }
+            50% {
+                transform: scale(0.85);
+                filter: brightness(1.3) drop-shadow(0 0 10px rgba(18, 215, 231, 0.6));
+            }
+            100% {
+                transform: scale(1);
+                filter: brightness(1);
+            }
+        }
+        #controls {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+            z-index: 50;
+        }
+        .control-btn {
+            width: 50%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: auto;
+        }
+        #left-btn {
+            background: rgba(236, 18, 84, 0.1);
+        }
+        #right-btn {
+            background: rgba(18, 215, 231, 0.1);
+        }
+        #adModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        #adContent {
+            background: #000000;
+            width: 100%;
+            max-width: 500px;
+            height: 100%;
+            max-height: 900px;
+            display: flex;
+            flex-direction: column;
+            font-family: 'TikTokSans', Arial, sans-serif;
+            overflow: hidden;
+        }
+        
+        #videoSection {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 9 / 16;
+            background: #00c47200;
+            overflow: hidden;
+            padding-top: 177.78%;
+        }
+
+        @supports (aspect-ratio: 9 / 16) {
+            #videoSection {
+                padding-top: 0;
+            }
+        }
+
+        #adVideo {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        #timerBadge {
+            position: absolute;
+            top: clamp(12px, 3vw, 20px);
+            left: clamp(12px, 3vw, 20px);
+            background: rgba(0, 0, 0, 0.5);
+            padding: 8px 16px 8px 12px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 11;
+            pointer-events: auto;
+        }
+        
+        #timerCircle {
+            width: 24px;
+            height: 24px;
+            position: relative;
+        }
+        #timerCircleSvg {
+            transform: rotate(-90deg);
+        }
+        #timerText {
+            color: white;
+            font-size: 15px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        
+        #creatorInfo {
+            position: absolute;
+            bottom: clamp(225px, 15vh, 150px);
+            left: 0;
+            right: 0;
+            background: transparent !important;
+            padding: clamp(12px, 3vw, 15px) clamp(16px, 4vw, 20px);
+            display: flex;
+            align-items: center;
+            gap: clamp(10px, 2.5vw, 12px);
+            z-index: 20;
+            pointer-events: auto;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+        }
+        
+        #creatorInfo::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                to top,
+                rgba(0, 0, 0, 0.0) 0%,
+                rgba(0, 0, 0, 0.0) 50%,
+                transparent 100%
+            );
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        #creatorAvatar {
+            width: clamp(40px, 10vw, 48px);
+            height: clamp(40px, 10vw, 48px);
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
+            z-index: 1;
+        }
+        
+        #creatorName {
+            color: white;
+            font-size: clamp(16px, 4vw, 18px);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 1;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+        }
+        
+        #creatorNameText {
+            color: white;
+        }
+        
+        #verifiedIcon {
+            width: clamp(22px, 4.5vw, 20px);
+            height: clamp(22px, 4.5vw, 20px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: clamp(10px, 2.5vw, 12px);
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        #questionSection {
+            background: #000000;
+            padding: clamp(16px, 4vw, 20px) clamp(16px, 4vw, 20px) clamp(24px, 6vw, 30px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        
+        #questionLabel {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: clamp(16px, 4vw, 18px);
+            font-weight: 400;
+            margin-bottom: clamp(8px, 2vw, 10px);
+        }
+        
+        #questionText {
+            color: white;
+            font-size: clamp(22px, 5.5vw, 26px);
+            font-weight: 600;
+            margin-bottom: clamp(16px, 4vw, 20px);
+            line-height: 1.3;
+        }
+        
+        #answerButtons {
+            display: flex;
+            gap: clamp(12px, 3vw, 15px);
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: clamp(12px, 3vw, 15px);
+        }
+        
+        .answerBtn {
+            flex: 1;
+            padding: clamp(14px, 3.5vw, 16px) clamp(16px, 4vw, 20px);
+            font-family: 'TikTokSans', Arial, sans-serif;
+            font-weight: 500;
+            font-size: clamp(16px, 4.5vw, 16px);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: opacity 0.3s;
+            pointer-events: auto;
+        }
+        
+        .answerBtn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        #notRelevantBtn {
+            background: #212121;
+            color: #f5f5f5;
+        }
+        #relevantBtn {
+            background: #fe2c55;
+            color: #f5f5f5;
+        }
+        .answerBtn:not(:disabled):hover {
+            opacity: 0.9;
+        }
+        .btnIcon {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+        }
+        
+        #rewardText {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: clamp(14px, 3.5vw, 16px);
+            font-weight: 400;
+        }
+        
+        /* ====== NOTIFICATION DESIGN (TikTok Wallet Style) ====== */
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            background: white;
+            display: none;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 12px;
+            padding: 12px 20px;
+            border-radius: 12px;
+            width: 70%;
+            max-width: 480px;
+            font-family: 'TikTokSans', Arial, sans-serif;
+            border: none;
+            z-index: 9999;
+            pointer-events: none;
+
+            /* Performance optimizations */
+            transform: translate3d(-50%, -40px, 0);
+            opacity: 0;
+            will-change: transform, opacity;
+            backface-visibility: hidden;
+            -webkit-font-smoothing: antialiased;
+
+            /* Static shadow - não anima */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .notification.show {
+            display: flex;
+            animation: slideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .notification.hide {
+            animation: fadeOut 0.25s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+        }
+
+        .notification-icon {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+        }
+        .notification-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .notification-title {
+            font-weight: 700;
+            font-size: 15px;
+            color: #000;
+            margin: 0;
+        }
+        .notification-text {
+            font-size: 14px;
+            color: #333;
+            margin: 0;
+        }
+        .notification-time {
+            margin-left: auto;
+            font-size: 13px;
+            color: #555;
+        }
+
+        /* Optimized Animations - GPU accelerated */
+        @keyframes slideIn {
+            from {
+                transform: translate3d(-50%, -40px, 0);
+                opacity: 0;
+            }
+            to {
+                transform: translate3d(-50%, 0, 0);
+                opacity: 1;
+            }
+        }
+        @keyframes fadeOut {
+            from {
+                transform: translate3d(-50%, 0, 0);
+                opacity: 1;
+            }
+            to {
+                transform: translate3d(-50%, -20px, 0);
+                opacity: 0;
+            }
+        }
+
+        /* Reduce motion para usuários com preferência */
+        @media (prefers-reduced-motion: reduce) {
+            .notification {
+                animation: none !important;
+            }
+            .notification.show {
+                transform: translate3d(-50%, 0, 0);
+                opacity: 1;
+            }
+            .notification.hide {
+                opacity: 0;
+            }
+        }
+        
+        /* ====== GAME OVER SCREEN ====== */
+        #gameOverScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        #gameOverScreen .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .gameover-content {
+            position: relative;
+            text-align: center;
+            color: white;
+            z-index: 10000;
+            max-width: 90%;
+            padding: 20px;
+        }
+
+        .gameover-image {
+            width: 90%;
+            max-width: 300px;
+            margin-bottom: 0px;
+            opacity: 0;
+            animation: fadeInGameOver 0.8s forwards;
+        }
+
+        #finalBalance {
+            font-family: 'TikTokSans', Arial, sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 0px;
+            color: #FFFFFF;
+        }
+
+        .gameover-content p {
+            font-family: 'TikTokSans', Arial, sans-serif;
+            font-size: 18px;
+            color: #ffffffcc;
+            margin-bottom: 24px;
+            line-height: 1.4;
+            max-width: 90%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        #watchVideoBtn {
+            position: relative;
+            z-index: 1;
+            display: inline-block;
+            background: #fe2c55;
+            color: #fff;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 12px;
+            font-family: 'TikTokSans', Arial, sans-serif;
+            font-weight: 700;
+            font-size: 20px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transform-origin: center;
+            will-change: transform;
+            animation: pulse-scale 1.8s ease-in-out infinite;
+        }
+
+        /* Elemento de onda 1 (anel externo) */
+        #watchVideoBtn::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: -1;
+            box-sizing: border-box;
+            border: 2px solid rgba(254,44,85,0.18);
+            transform: scale(1);
+            opacity: 0;
+            animation: pulse-ring 1.8s ease-out infinite;
+            will-change: transform, opacity;
+        }
+
+        /* Anel secundário (leve delay para sensação de onda em série) */
+        #watchVideoBtn::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: -1;
+            box-sizing: border-box;
+            border: 2px solid rgba(254,44,85,0.12);
+            transform: scale(1);
+            opacity: 0;
+            animation: pulse-ring 1.8s ease-out infinite;
+            animation-delay: 0.55s;
+            will-change: transform, opacity;
+        }
+
+        /* Keyframes para anéis */
+        @keyframes pulse-ring {
+            0%   { transform: scale(1); opacity: 0.28; }
+            40%  { transform: scale(1.45); opacity: 0.18; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+
+        /* Keyframes para pulso do botão */
+        @keyframes pulse-scale {
+            0%   { transform: scale(1); }
+            50%  { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+
+        /* Hover: intensificar levemente */
+        #watchVideoBtn:hover {
+            animation-duration: 1.2s;
+            filter: brightness(1.1);
+        }
+
+        #watchVideoBtn:active {
+            transform: scale(0.98);
+        }
+
+        /* Respeitar preferências de redução de movimento */
+        @media (prefers-reduced-motion: reduce) {
+            #watchVideoBtn,
+            #watchVideoBtn::before,
+            #watchVideoBtn::after {
+                animation: none;
+            }
+            #watchVideoBtn::before,
+            #watchVideoBtn::after {
+                opacity: 0;
+            }
+        }
+
+        /* Play Again Button - Same style as Watch Video Button */
+        #playAgainBtn {
+            position: relative;
+            z-index: 1;
+            display: inline-block;
+            background: #fe2c55;
+            color: #fff;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 12px;
+            font-family: 'TikTokSans', Arial, sans-serif;
+            font-weight: 700;
+            font-size: 20px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transform-origin: center;
+            will-change: transform;
+            animation: pulse-scale 1.8s ease-in-out infinite;
+        }
+
+        #playAgainBtn::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: -1;
+            box-sizing: border-box;
+            border: 2px solid rgba(254,44,85,0.18);
+            transform: scale(1);
+            opacity: 0;
+            animation: pulse-ring 1.8s ease-out infinite;
+            will-change: transform, opacity;
+        }
+
+        #playAgainBtn::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: -1;
+            box-sizing: border-box;
+            border: 2px solid rgba(254,44,85,0.12);
+            transform: scale(1);
+            opacity: 0;
+            animation: pulse-ring 1.8s ease-out infinite;
+            animation-delay: 0.55s;
+            will-change: transform, opacity;
+        }
+
+        #playAgainBtn:hover {
+            animation-duration: 1.2s;
+            filter: brightness(1.1);
+        }
+
+        #playAgainBtn:active {
+            transform: scale(0.98);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #playAgainBtn,
+            #playAgainBtn::before,
+            #playAgainBtn::after {
+                animation: none;
+            }
+            #playAgainBtn::before,
+            #playAgainBtn::after {
+                opacity: 0;
+            }
+        }
+
+        @keyframes fadeInGameOver {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ====== LOADING OVERLAY ====== */
+        #loadingOverlay {
+            position: fixed;
+            inset: 0;
+            background: black;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999999;
+        }
+
+        #loadingOverlay.active {
+            display: flex;
+        }
+
+        #loadingOverlay main {
+            margin: auto;
+            display: flex;
+            align-items: center;
+        }
+
+        #loadingOverlay div {
+            width: 20px;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            display: inline-block;
+            margin: 0;
+            position: relative;
+        }
+
+        #loadingOverlay div:nth-child(1) {
+            background: #fe2c55;
+            animation: clockwise 1200ms infinite linear;
+        }
+
+        #loadingOverlay div:nth-child(2) {
+            mix-blend-mode: screen;
+            background: #25f4ee;
+            margin-left: -5px;
+            animation: counter-clockwise 1200ms infinite linear;
+        }
+
+        @keyframes clockwise {
+            0% {
+                transform: translateX(0);
+                width: 20px;
+            }
+            25% {
+                width: 25px;
+            }
+            50% {
+                transform: translateX(100%);
+                width: 20px;
+            }
+        }
+
+        @keyframes counter-clockwise {
+            0% {
+                transform: translateX(0);
+            }
+            50% {
+                transform: translateX(-100%);
+            }
+        }
+
+        /* ====== HAMBURGER BUTTON ====== */
+        #hamburgerBtn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.165);
+            border: none;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 8px;
+            pointer-events: auto;
+            z-index: 100;
+        }
+
+        #hamburgerBtn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        #hamburgerBtn:active {
+            transform: scale(0.95);
+        }
+
+        #hamburgerBtn span {
+            display: block;
+            width: 20px;
+            height: 2.5px;
+            background: #ffffff;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        #hamburgerBtn.open span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        #hamburgerBtn.open span:nth-child(2) {
+            opacity: 0;
+        }
+
+        #hamburgerBtn.open span:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -5px);
+        }
+
+        /* ====== REGISTRATION POPUP ====== */
+        #registrationPopup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        #registrationPopup.active {
+            animation: fadeInPopup 0.3s ease forwards;
+        }
+
+        #registrationPopup .popup-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+        }
+
+        .registration-popup-content {
+            position: relative;
+            background: #1a1a1a;
+            border-radius: 16px;
+            padding: 32px 24px 24px;
+            max-width: 90%;
+            width: 380px;
+            text-align: center;
+            z-index: 10001;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+            animation: scaleInPopup 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        .registration-popup-content h2 {
+            font-family: 'TikTokSans', Arial, sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: #ffffff;
+            margin: 0 0 12px 0;
+        }
+
+        .registration-popup-content p {
+            font-family: 'TikTokSans', Arial, sans-serif;
+            font-size: 15px;
+            color: #d0d0d0;
+            line-height: 1.5;
+            margin: 0 0 28px 0;
+        }
+
+        .registration-popup-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .registration-popup-buttons button {
+            font-family: 'TikTokSans', Arial, sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
+            width: 100%;
+        }
+
+        .registration-popup-buttons button:active {
+            transform: scale(0.97);
+        }
+
+        #finishRegistrationBtn {
+            background: #ef2153;
+            color: white;
+        }
+
+        #finishRegistrationBtn:hover {
+            filter: brightness(1.1);
+        }
+
+        #doLaterBtn {
+            background: #2c2c2c;
+            color: white;
+        }
+
+        #doLaterBtn:hover {
+            filter: brightness(1.15);
+        }
+
+        @keyframes fadeInPopup {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes scaleInPopup {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #registrationPopup,
+            .registration-popup-content {
+                animation: none;
+                transition: none;
+            }
+        }
+
+        /* ====== MENU OVERLAY ====== */
+        #menuOverlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            z-index: 9998;
+        }
+
+        #menuOverlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* ====== BOTTOM SHEET MENU ====== */
+        #bottomSheet {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #1a1a1a;
+            border-radius: 20px 20px 0 0;
+            transform: translateY(100%);
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 9999;
+            max-height: 80vh;
+            overflow: hidden;
+        }
+
+        #bottomSheet.active {
+            transform: translateY(0);
+        }
+
+        .bottom-sheet-content {
+            padding: 0;
+        }
+
+        .bottom-sheet-header {
+            height: 4px;
+            width: 40px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+            margin: 12px auto 8px;
+        }
+
+        .bottom-sheet-items {
+            padding: 12px 0 max(env(safe-area-inset-bottom), 24px);
+        }
+
+        .bottom-sheet-item {
+            display: flex;
+            align-items: center;
+            padding: 18px 24px;
+            color: #ffffff;
+            text-decoration: none;
+            font-family: 'TikTokSans', Arial, sans-serif;
+            font-size: 17px;
+            font-weight: 500;
+            transition: background 0.2s ease;
+            gap: 16px;
+        }
+
+        .bottom-sheet-item:active {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .bottom-sheet-item .item-icon {
+            width: 24px;
+            height: 24px;
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .bottom-sheet-item .item-text {
+            flex: 1;
+        }
+
+        .bottom-sheet-item.logout-item {
+            color: #f22a72;
+        }
+
+        .bottom-sheet-item.logout-item .item-icon {
+            color: #f22a72;
+        }
+
+        .bottom-sheet-item.logout-item:active {
+            background: rgba(242, 42, 114, 0.08);
+        }
+
+        /* ====== RESPONSIVE ====== */
+        @media (max-width: 640px) {
+            #hamburgerBtn {
+                width: 36px;
+                height: 36px;
+                gap: 3px;
+                padding: 7px;
+            }
+
+            #hamburgerBtn span {
+                width: 18px;
+                height: 2px;
+            }
+
+            .bottom-sheet-item {
+                padding: 16px 20px;
+                font-size: 16px;
+            }
+
+            .bottom-sheet-item .item-icon {
+                width: 22px;
+                height: 22px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            #hamburgerBtn {
+                width: 32px;
+                height: 32px;
+                gap: 3px;
+                padding: 6px;
+            }
+
+            #hamburgerBtn span {
+                width: 16px;
+                height: 2px;
+            }
+
+            .bottom-sheet-item {
+                padding: 14px 18px;
+                font-size: 15px;
+            }
+
+            .bottom-sheet-item .item-icon {
+                width: 20px;
+                height: 20px;
+            }
+        }
+    </style>
+    <script
+      src="https://cdn.utmify.com.br/scripts/utms/latest.js"
+      data-utmify-prevent-xcod-sck
+      data-utmify-prevent-subids
+      async
+      defer
+    ></script>
+    <script>
+      // =====================================================
+      // URL PARAMETERS PRESERVATION SYSTEM
+      // =====================================================
+      (function() {
+        'use strict';
+
+        const STORAGE_KEY = 'url_params';
+        const PARAMS_TO_TRACK = [
+          'utm_source',
+          'utm_campaign',
+          'utm_medium',
+          'utm_content',
+          'utm_term',
+          'fbclid',
+          'gclid',
+          'ttclid',
+          'ref',
+          'source'
+        ];
+
+        // Capturar parâmetros da URL atual
+        function captureURLParams() {
+          const urlParams = new URLSearchParams(window.location.search);
+          const params = {};
+          let hasParams = false;
+
+          // Capturar todos os parâmetros da URL
+          urlParams.forEach((value, key) => {
+            params[key] = value;
+            hasParams = true;
+          });
+
+          // Se tiver parâmetros novos, salvar no localStorage
+          if (hasParams) {
+            try {
+              const existingParams = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+              const mergedParams = { ...existingParams, ...params };
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedParams));
+              console.log('[URLParams] Captured and saved:', mergedParams);
+            } catch (e) {
+              console.warn('[URLParams] Failed to save parameters:', e);
+            }
+          }
+        }
+
+        // Obter parâmetros salvos
+        function getSavedParams() {
+          try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+          } catch (e) {
+            console.warn('[URLParams] Failed to load parameters:', e);
+            return {};
+          }
+        }
+
+        // Construir query string a partir dos parâmetros salvos
+        function buildQueryString() {
+          const params = getSavedParams();
+          const keys = Object.keys(params);
+
+          if (keys.length === 0) return '';
+
+          const queryString = keys
+            .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`)
+            .join('&');
+
+          return queryString;
+        }
+
+        // Adicionar parâmetros a uma URL
+        function addParamsToURL(url) {
+          const queryString = buildQueryString();
+          if (!queryString) return url;
+
+          const separator = url.includes('?') ? '&' : '?';
+          return `${url}${separator}${queryString}`;
+        }
+
+        // Interceptar todos os links internos
+        function interceptLinks() {
+          document.addEventListener('click', function(e) {
+            const link = e.target.closest('a');
+            if (!link) return;
+
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('#') || href.startsWith('http://') || href.startsWith('https://')) {
+              return;
+            }
+
+            // É um link interno relativo
+            e.preventDefault();
+            const newUrl = addParamsToURL(href);
+            console.log('[URLParams] Navigating to:', newUrl);
+            window.location.href = newUrl;
+          }, true);
+        }
+
+        // Expor função global para usar em redirecionamentos programáticos
+        window.preserveParams = function(url) {
+          return addParamsToURL(url);
+        };
+
+        // Executar no carregamento da página
+        captureURLParams();
+
+        // Interceptar links quando DOM estiver pronto
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', interceptLinks);
+        } else {
+          interceptLinks();
+        }
+
+        console.log('[URLParams] URL Parameters Preservation System initialized');
+      })();
+    </script>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="hidden">
+        <main>
+            <div></div>
+            <div></div>
+        </main>
+    </div>
+
+    <!-- Registration Popup -->
+    <div id="registrationPopup">
+        <div class="popup-overlay"></div>
+        <div class="registration-popup-content">
+            <h2>Incomplete registration</h2>
+            <p>Complete your registration to continue reviewing ads and redeeming your rewards.</br></br><b>Current balance: <span id="popupBalance">$199.98</span></b></p>
+            <div class="registration-popup-buttons">
+                <button id="finishRegistrationBtn">Finish Registration</button>
+                <button id="doLaterBtn">Do this later</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu Overlay -->
+    <div id="menuOverlay"></div>
+
+    <!-- Bottom Sheet Menu -->
+    <div id="bottomSheet">
+        <div class="bottom-sheet-content">
+            <div class="bottom-sheet-header"></div>
+            <div class="bottom-sheet-items">
+                <a href="#" data-path="/myprofile" class="bottom-sheet-item">
+                    <svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span class="item-text">My profile</span>
+                </a>
+                <a href="#" data-path="/balance" class="bottom-sheet-item">
+                    <svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+                        <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+                        <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
+                    </svg>
+                    <span class="item-text">Balance</span>
+                </a>
+                <a href="#" data-path="login/index.html" class="bottom-sheet-item logout-item">
+                    <svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    <span class="item-text">Logout</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hamburger Menu Button -->
+    <button id="hamburgerBtn" aria-label="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <canvas id="game"></canvas>
+    <div id="score">Score: 0</div>
+    <div id="lives"></div>
+    <div id="wallet">Balance: $0.00</div>
+    <div id="coins">Coins: 0</div>
+    <button id="retry">
+        <img src="assets/sprites/retry.svg" alt="Retry">
+    </button>
+    <div id="controls">
+        <div id="left-btn" class="control-btn"></div>
+        <div id="right-btn" class="control-btn"></div>
+    </div>
+    <div id="gameOverScreen">
+        <div class="overlay"></div>
+        <div class="gameover-content">
+            <img src="assets/sprites/gameover.svg" alt="Game Over" class="gameover-image">
+            <h2 id="finalBalance">Your current balance: $0</h2>
+            <p id="gameOverMessage">Get 10 more reviews! Watch a short 4-minute video and then register your bank account to withdraw your funds.</p>
+            <div id="countdownTimer" style="display: none; font-size: 24px; font-weight: 700; color: #fe2c55; margin: 20px 0;">
+                <p style="font-size: 16px; color: #ffffffcc; margin-bottom: 10px;">You have reached your daily limit of assessments. Please wait until the time limit expires before completing new assessments.</p>
+                <p style="font-size: 14px; color: #ffffffcc; margin-bottom: 15px;">Come back in:</p>
+                <div id="timerDisplay">23:59:59</div>
+            </div>
+            <button id="watchVideoBtn">WATCH THE VIDEO</button>
+            <button id="playAgainBtn" style="display: none;">PLAY AGAIN</button>
+        </div>
+    </div>
+    <div id="adModal">
+        <div id="adContent">
+            <div id="videoSection">
+                <video id="adVideo" width="100%" playsinline webkit-playsinline>
+                    <source src="assets/videos/video1.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+                <div id="timerBadge">
+                    <div id="timerCircle">
+                        <svg id="timerCircleSvg" width="24" height="24" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.3)" stroke-width="2" fill="none"/>
+                            <circle id="timerProgress" cx="12" cy="12" r="10" stroke="white" stroke-width="2" fill="none"
+                                    stroke-dasharray="62.83" stroke-dashoffset="62.83" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <span id="timerText">Watch for 5 seconds</span>
+                </div>
+            </div>
+            <div id="creatorInfo">
+                <img id="creatorAvatar" src="assets/avatar/Sheron Smith.png" alt="Creator Avatar">
+                <div id="creatorName">
+                    <span id="creatorNameText">Sheron Smith</span>
+                    <img id="verifiedIcon" src="assets/sprites/selo.svg" alt="Verified">
+                </div>
+            </div>
+            <div id="questionSection">
+                <div id="questionLabel">Answer the question:</div>
+                <div id="questionText">Is this product relevant to you?</div>
+                <div id="answerButtons">
+                    <button id="notRelevantBtn" class="answerBtn" disabled>
+                        <img src="assets/sprites/deslike.svg" class="btnIcon" alt="Dislike">
+                        <span>Not relevant</span>
+                    </button>
+                    <button id="relevantBtn" class="answerBtn" disabled>
+                        <img src="assets/sprites/like.svg" class="btnIcon" alt="Like">
+                        <span>Relevant</span>
+                    </button>
+                </div>
+                <div id="rewardText">Answer and win $16,56</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game');
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        
+        if (!ctx.roundRect) {
+            ctx.roundRect = function(x, y, width, height, radius) {
+                if (width < 2 * radius) radius = width / 2;
+                if (height < 2 * radius) radius = height / 2;
+                this.beginPath();
+                this.moveTo(x + radius, y);
+                this.arcTo(x + width, y, x + width, y + height, radius);
+                this.arcTo(x + width, y + height, x, y + height, radius);
+                this.arcTo(x, y + height, x, y, radius);
+                this.arcTo(x, y, x + width, y, radius);
+                this.closePath();
+                return this;
+            }
+        }
+        
+        const scoreDisplay = document.getElementById('score');
+        const livesDisplay = document.getElementById('lives');
+        const walletDisplay = document.getElementById('wallet');
+        const coinsDisplay = document.getElementById('coins');
+        const retryBtn = document.getElementById('retry');
+        const leftBtn = document.getElementById('left-btn');
+        const rightBtn = document.getElementById('right-btn');
+        const adModal = document.getElementById('adModal');
+        const adVideo = document.getElementById('adVideo');
+        const timerProgress = document.getElementById('timerProgress');
+        const timerText = document.getElementById('timerText');
+        const notRelevantBtn = document.getElementById('notRelevantBtn');
+        const relevantBtn = document.getElementById('relevantBtn');
+        const isMobile = /Mobi|Android/i.test(navigator.userAgent);
+        let GAME_WIDTH = window.innerWidth;
+        let GAME_HEIGHT = window.innerHeight;
+        canvas.width = GAME_WIDTH;
+        canvas.height = GAME_HEIGHT;
+        const PLAYER_WIDTH = 45;
+        const PLAYER_HEIGHT = 45;
+        let PLATFORM_WIDTH = 120;
+        const PLATFORM_HEIGHT = 30;
+        const GRAVITY = -0.5;
+        const JUMP_FORCE = 12;
+        const MOVE_SPEED = 5;
+        const MAX_FALL_SPEED = 20;
+        const INITIAL_PLATFORM_Y = 100;
+        const BALLOON_RADIUS = 11;
+        const BALLOON_FREQUENCY = 0.2; // Reduced by 50% (was 0.4)
+        const BALLOON_OFFSET = 40;
+        const COIN_RADIUS = 8 * 1.3 * 1.5 * 1.2;
+        const COIN_FREQUENCY = 0.6;
+        const COIN_FLOAT_AMPLITUDE = 5;
+        const COIN_FLOAT_SPEED = 500;
+        const COIN_BASE_OFFSET = 10;
+        const COIN_SPIN_SPEED = 300;
+        const COIN_COLLECT_DURATION = 500;
+        let MIN_PLATFORM_SPACING = 90;
+        let MAX_PLATFORM_SPACING = 130;
+        let MIN_HORIZONTAL_DISTANCE = 0;
+        const DIFFICULTY_THRESHOLD = 300;
+        const MAX_DIFFICULTY_LEVEL = 30;
+        const SPACING_INCREASE = 5;
+        const HORIZONTAL_INCREASE = 10;
+        const WIDTH_DECREASE = 5;
+        const MIN_PLATFORM_WIDTH = 40;
+        const MAX_MAX_SPACING = 120;
+        const MAX_MIN_HORIZONTAL = 150;
+        const MOVING_PLATFORM_THRESHOLD = 10;
+        const BASE_MOVING_CHANCE = 0.3; // Tripled from 0.1
+        const MOVING_CHANCE_INCREASE = 0.06; // Tripled from 0.02
+        const MAX_MOVING_CHANCE = 1.0; // Increased from 0.7 for maximum challenge
+        const MOVING_PLATFORM_SPEED = 3;
+        const PLATFORM_SWAY_AMPLITUDE = 18;
+        const PLATFORM_SWAY_PERIOD = 1500;
+        const DESTRUCTIBLE_THRESHOLD = 0;
+        const BASE_DESTRUCTIBLE_CHANCE = 0.3; // Tripled from 0.1
+        const DESTRUCTIBLE_CHANCE_INCREASE = 0.024; // Tripled from 0.008
+        const MAX_DESTRUCTIBLE_CHANCE = 0.6; // Tripled from 0.2
+        const DESTRUCTIBLE_HITS = 1;
+        const REWARD = 16.56;
+        const INITIAL_BALANCE = 199.98;
+
+        // Load balance from localStorage or use initial balance
+        let walletBalance = parseFloat(localStorage.getItem('walletBalance')) || INITIAL_BALANCE;
+        console.log('[Wallet] Balance loaded from localStorage:', walletBalance.toFixed(2));
+
+        const TIKTOK_RED = '#EC1254';
+        const TIKTOK_CYAN = '#12D7E7';
+        const TIKTOK_BLACK = '#010002';
+        const TIKTOK_WHITE = '#FFFFFF';
+        const TIKTOK_GREY_LIGHT = '#F6F3F7';
+        const TIKTOK_GREY = '#908C95';
+        
+        const TRAIL_CYAN = '#00F2EA';
+        const TRAIL_PINK = '#FF0050';
+
+        // =====================================================
+        // MÓDULO AdQueue - GERENCIAMENTO DE VÍDEOS E AVATARES
+        // =====================================================
+        const AdQueue = (function() {
+            'use strict';
+            
+            // Configuração padrão
+            let config = {
+                videosFolder: 'assets/videos/',
+                avatarsFolder: 'assets/avatar/',
+                videoCountFallback: 10,
+                avatarCountFallback: 10,
+                useManifest: true
+            };
+            
+            // Estado interno
+            let videoList = [];
+            let avatarList = [];
+            let videoIndex = 0;
+            let avatarQueue = [];
+            let avatarPosition = 0;
+            let currentCreatorName = 'Creator';
+            let preloadVideoElement = null;
+            
+            // Chaves localStorage
+            const STORAGE_KEYS = {
+                VIDEO_INDEX: 'ad_video_index',
+                AVATAR_ORDER: 'ad_avatar_order',
+                AVATAR_POS: 'ad_avatar_pos'
+            };
+            
+            // Utilitário: Fisher-Yates shuffle
+            function shuffle(array) {
+                const arr = [...array];
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            }
+            
+            // Utilitário: extrair nome do arquivo
+            function extractNameFromPath(path) {
+                const filename = path.split('/').pop();
+                return filename.replace(/\.[^/.]+$/, '').replace(/-/g, ' ');
+            }
+            
+            // Carregar manifest (se existir)
+            async function loadManifest(url) {
+                try {
+                    const response = await fetch(url);
+                    if (!response.ok) return null;
+                    return await response.json();
+                } catch (e) {
+                    console.debug(`[AdQueue] Manifest not found at ${url}, using fallback`);
+                    return null;
+                }
+            }
+            
+            // Gerar lista de vídeos fallback
+            function generateVideoListFallback() {
+                const list = [];
+                for (let i = 1; i <= config.videoCountFallback; i++) {
+                    list.push({
+                        url: `${config.videosFolder}video${i}.mp4`,
+                        name: `Video ${i}`
+                    });
+                }
+                return list;
+            }
+            
+            // Gerar lista de avatares fallback
+            function generateAvatarListFallback() {
+                const list = [];
+                const defaultNames = [
+                    'Sheron Smith', 'Alex Johnson', 'Maria Garcia', 'John Davis',
+                    'Emma Wilson', 'Michael Brown', 'Sophia Martinez', 'David Lee',
+                    'Olivia Taylor', 'James Anderson'
+                ];
+                
+                for (let i = 0; i < Math.min(config.avatarCountFallback, defaultNames.length); i++) {
+                    const name = defaultNames[i];
+                    list.push({
+                        url: `${config.avatarsFolder}${name}.png`,
+                        name: name
+                    });
+                }
+                return list;
+            }
+            
+            // Inicializar listas de vídeos
+            async function initVideoList() {
+                if (config.useManifest) {
+                    const manifest = await loadManifest(`${config.videosFolder}manifest.json`);
+                    if (manifest && manifest.videos) {
+                        videoList = manifest.videos.map(v => ({
+                            url: `${config.videosFolder}${v.file}`,
+                            name: v.name || extractNameFromPath(v.file)
+                        }));
+                        console.debug('[AdQueue] Videos loaded from manifest:', videoList.length);
+                        return;
+                    }
+                }
+                
+                // Fallback
+                videoList = generateVideoListFallback();
+                console.debug('[AdQueue] Videos using fallback:', videoList.length);
+            }
+            
+            // Inicializar listas de avatares
+            async function initAvatarList() {
+                if (config.useManifest) {
+                    const manifest = await loadManifest(`${config.avatarsFolder}manifest.json`);
+                    if (manifest && manifest.avatars) {
+                        avatarList = manifest.avatars.map(a => ({
+                            url: `${config.avatarsFolder}${a.file}`,
+                            name: a.name || extractNameFromPath(a.file)
+                        }));
+                        console.debug('[AdQueue] Avatars loaded from manifest:', avatarList.length);
+                        
+                        // Inicializar fila embaralhada
+                        initAvatarQueue();
+                        return;
+                    }
+                }
+                
+                // Fallback
+                avatarList = generateAvatarListFallback();
+                console.debug('[AdQueue] Avatars using fallback:', avatarList.length);
+                
+                // Inicializar fila embaralhada
+                initAvatarQueue();
+            }
+            
+            // Inicializar fila de avatares embaralhada
+            function initAvatarQueue() {
+                const savedOrder = localStorage.getItem(STORAGE_KEYS.AVATAR_ORDER);
+                const savedPos = localStorage.getItem(STORAGE_KEYS.AVATAR_POS);
+                
+                if (savedOrder) {
+                    try {
+                        avatarQueue = JSON.parse(savedOrder);
+                        avatarPosition = parseInt(savedPos) || 0;
+                        
+                        // Validar se a ordem salva ainda é válida
+                        if (avatarQueue.length !== avatarList.length) {
+                            throw new Error('Queue length mismatch');
+                        }
+                    } catch (e) {
+                        console.debug('[AdQueue] Invalid saved avatar order, reshuffling');
+                        reshuffleAvatarQueue();
+                    }
+                } else {
+                    reshuffleAvatarQueue();
+                }
+            }
+            
+            // Reembaralhar fila de avatares
+            function reshuffleAvatarQueue() {
+                avatarQueue = shuffle(avatarList.map((_, i) => i));
+                avatarPosition = 0;
+                localStorage.setItem(STORAGE_KEYS.AVATAR_ORDER, JSON.stringify(avatarQueue));
+                localStorage.setItem(STORAGE_KEYS.AVATAR_POS, '0');
+                console.debug('[AdQueue] Avatar queue shuffled');
+            }
+            
+            // Restaurar índice de vídeo do localStorage
+            function restoreVideoIndex() {
+                const saved = localStorage.getItem(STORAGE_KEYS.VIDEO_INDEX);
+                if (saved) {
+                    videoIndex = parseInt(saved) || 0;
+                    if (videoIndex >= videoList.length) videoIndex = 0;
+                }
+            }
+            
+            // Pré-carregar metadados do próximo vídeo
+            function preloadNextVideo(videoUrl) {
+                // Usar requestIdleCallback se disponível
+                const schedulePreload = (callback) => {
+                    if ('requestIdleCallback' in window) {
+                        requestIdleCallback(callback, { timeout: 2000 });
+                    } else {
+                        setTimeout(callback, 200);
+                    }
+                };
+                
+                schedulePreload(() => {
+                    // Limpar preload anterior se existir
+                    if (preloadVideoElement) {
+                        preloadVideoElement.removeAttribute('src');
+                        preloadVideoElement.load();
+                        preloadVideoElement = null;
+                    }
+                    
+                    // Criar novo elemento para preload de metadata
+                    preloadVideoElement = document.createElement('video');
+                    preloadVideoElement.preload = 'metadata';
+                    preloadVideoElement.src = videoUrl;
+                    
+                    // Limpar após 3 segundos
+                    setTimeout(() => {
+                        if (preloadVideoElement) {
+                            preloadVideoElement.removeAttribute('src');
+                            preloadVideoElement.load();
+                            preloadVideoElement = null;
+                        }
+                    }, 3000);
+                    
+                    console.debug('[AdQueue] Preloading metadata for:', videoUrl);
+                });
+            }
+            
+            // API Pública
+            return {
+                // Inicializar módulo
+                async init(options = {}) {
+                    config = { ...config, ...options };
+                    
+                    await Promise.all([
+                        initVideoList(),
+                        initAvatarList()
+                    ]);
+                    
+                    restoreVideoIndex();
+                    
+                    console.debug('[AdQueue] Initialized:', {
+                        videos: videoList.length,
+                        avatars: avatarList.length,
+                        videoIndex,
+                        avatarPosition
+                    });
+                },
+                
+                // Obter próximo vídeo (ordem circular)
+                async getNextVideo() {
+                    if (videoList.length === 0) {
+                        console.error('[AdQueue] No videos available');
+                        return 'assets/videos/video1.mp4'; // Fallback seguro
+                    }
+                    
+                    const video = videoList[videoIndex];
+                    const videoUrl = video.url;
+                    
+                    // Avançar índice (circular)
+                    videoIndex = (videoIndex + 1) % videoList.length;
+                    localStorage.setItem(STORAGE_KEYS.VIDEO_INDEX, videoIndex.toString());
+                    
+                    // Pré-carregar metadados do PRÓXIMO vídeo
+                    const nextVideo = videoList[videoIndex];
+                    preloadNextVideo(nextVideo.url);
+                    
+                    console.debug('[AdQueue] Next video:', videoUrl);
+                    return videoUrl;
+                },
+                
+                // Obter próximo avatar (fila embaralhada sem repetição)
+                async getNextAvatar() {
+                    if (avatarList.length === 0) {
+                        console.error('[AdQueue] No avatars available');
+                        return 'assets/avatar/Sheron Smith.png'; // Fallback seguro
+                    }
+                    
+                    // Se chegou ao fim da fila, reembaralhar
+                    if (avatarPosition >= avatarQueue.length) {
+                        reshuffleAvatarQueue();
+                    }
+                    
+                    const avatarIndex = avatarQueue[avatarPosition];
+                    const avatar = avatarList[avatarIndex];
+                    
+                    // Salvar nome do criador atual
+                    currentCreatorName = avatar.name;
+                    
+                    // Avançar posição
+                    avatarPosition++;
+                    localStorage.setItem(STORAGE_KEYS.AVATAR_POS, avatarPosition.toString());
+                    
+                    console.debug('[AdQueue] Next avatar:', avatar.url, '-', avatar.name);
+                    return avatar.url;
+                },
+                
+                // Obter nome do criador atual
+                getCurrentCreatorName() {
+                    return currentCreatorName;
+                },
+                
+                // Resetar estado (debug/troubleshooting)
+                reset() {
+                    localStorage.removeItem(STORAGE_KEYS.VIDEO_INDEX);
+                    localStorage.removeItem(STORAGE_KEYS.AVATAR_ORDER);
+                    localStorage.removeItem(STORAGE_KEYS.AVATAR_POS);
+                    videoIndex = 0;
+                    avatarPosition = 0;
+                    reshuffleAvatarQueue();
+                    console.debug('[AdQueue] State reset');
+                },
+                
+                // Obter informações de debug
+                getDebugInfo() {
+                    return {
+                        videoList: videoList.length,
+                        avatarList: avatarList.length,
+                        currentVideoIndex: videoIndex,
+                        currentAvatarPosition: avatarPosition,
+                        avatarQueueLength: avatarQueue.length
+                    };
+                }
+            };
+        })();
+
+        const particles = [];
+        const PARTICLE_COUNT = 90;
+        const PARTICLE_LAYERS = 3;
+
+        class Particle {
+            constructor(layer) {
+                this.x = Math.random() * GAME_WIDTH;
+                this.y = Math.random() * GAME_HEIGHT;
+                this.layer = layer;
+                this.size = (3 - layer) * 1.5;
+                this.speed = 0.1 * (3 - layer);
+                this.opacity = 0.5 + (layer * 0.2);
+                this.twinklePhase = Math.random() * Math.PI * 2;
+                this.twinkleSpeed = 0.02 + Math.random() * 0.03;
+                this.baseY = this.y;
+                this.floatAmplitude = 10 + Math.random() * 20;
+                this.floatSpeed = 0.001 + Math.random() * 0.002;
+                this.color = Math.random() > 0.7 ? TIKTOK_CYAN : (Math.random() > 0.5 ? TIKTOK_RED : TIKTOK_WHITE);
+                
+                this.isStar = Math.random() < 0.5;
+                this.rotationSpeed = 0.01 + Math.random() * 0.02;
+                this.rotation = Math.random() * Math.PI * 2;
+            }
+
+            update(scrollOffset) {
+                this.y = this.baseY - (scrollOffset * this.speed);
+                this.y += Math.sin(Date.now() * this.floatSpeed) * this.floatAmplitude;
+                this.twinklePhase += this.twinkleSpeed;
+                
+                if (this.isStar) {
+                    this.rotation += this.rotationSpeed;
+                }
+                
+                if (this.y < -20) {
+                    this.baseY = GAME_HEIGHT + 20 + Math.random() * 100;
+                    this.y = this.baseY - (scrollOffset * this.speed);
+                }
+            }
+
+            draw(ctx) {
+                const twinkle = (Math.sin(this.twinklePhase) + 1) / 2;
+                const alpha = this.opacity * (0.3 + twinkle * 0.7);
+                
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = this.size * 3;
+                ctx.shadowColor = this.color;
+                
+                if (this.isStar) {
+                    this.drawStar(ctx);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                ctx.shadowBlur = 0;
+                ctx.globalAlpha = 1;
+            }
+            
+            drawStar(ctx) {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                
+                const outerRadius = this.size * 1.5;
+                const innerRadius = this.size * 0.4;
+                
+                ctx.beginPath();
+                
+                for (let i = 0; i < 4; i++) {
+                    const angle = (i * Math.PI / 2) - Math.PI / 2;
+                    
+                    const outerX = Math.cos(angle) * outerRadius;
+                    const outerY = Math.sin(angle) * outerRadius;
+                    
+                    const innerAngle = angle + Math.PI / 4;
+                    const innerX = Math.cos(innerAngle) * innerRadius;
+                    const innerY = Math.sin(innerAngle) * innerRadius;
+                    
+                    if (i === 0) {
+                        ctx.moveTo(outerX, outerY);
+                    } else {
+                        ctx.lineTo(outerX, outerY);
+                    }
+                    ctx.lineTo(innerX, innerY);
+                }
+                
+                ctx.closePath();
+                ctx.fill();
+                
+                ctx.restore();
+            }
+        }
+ 
+        const trailPoints = [];
+        const TRAIL_BUFFER_SIZE = 24;
+        const TRAIL_BASE_WIDTH = 20;
+        const TRAIL_OFFSET = 4;
+        const TRAIL_MIN_DISTANCE = 3;
+        
+        function normalize(v) {
+            const len = Math.sqrt(v.x * v.x + v.y * v.y);
+            if (len === 0) return {x: 0, y: 1};
+            return {x: v.x / len, y: v.y / len};
+        }
+
+        function updateTrails() {
+            const centerX = playerX + PLAYER_WIDTH / 2;
+            const worldY = playerY + PLAYER_HEIGHT / 0.9;
+            const radius = PLAYER_WIDTH / 2;
+            const baseY = worldY - radius;
+
+            if (trailPoints.length === 0) {
+                trailPoints.push({x: centerX, y: baseY});
+            } else {
+                trailPoints[0] = {x: centerX, y: baseY};
+            }
+
+            if (trailPoints.length > 1) {
+                const last = trailPoints[1];
+                const dx = centerX - last.x;
+                const dy = baseY - last.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                
+                if (dist > TRAIL_MIN_DISTANCE) {
+                    trailPoints.splice(1, 0, {x: centerX, y: baseY});
+                }
+            } else {
+                trailPoints.push({x: centerX, y: baseY});
+            }
+
+            while (trailPoints.length > TRAIL_BUFFER_SIZE) {
+                trailPoints.pop();
+            }
+        }
+
+        function drawTrails() {
+            if (trailPoints.length < 2) return;
+
+            const leftEdges = [];
+            const rightEdges = [];
+
+            for (let i = 0; i < trailPoints.length; i++) {
+                const p = trailPoints[i];
+                const next = trailPoints[Math.min(i + 1, trailPoints.length - 1)];
+
+                const v = normalize({
+                    x: next.x - p.x,
+                    y: next.y - p.y
+                });
+
+                const n = {x: -v.y, y: v.x};
+
+                const t = i / (trailPoints.length - 1);
+                const widthFactor = Math.pow(1 - t, 1.2);
+                const halfW = TRAIL_BASE_WIDTH * widthFactor * 0.5;
+
+                leftEdges.push({
+                    x: p.x + n.x * halfW,
+                    y: p.y + n.y * halfW
+                });
+
+                rightEdges.push({
+                    x: p.x - n.x * halfW,
+                    y: p.y - n.y * halfW
+                });
+            }
+
+            const tip = trailPoints[trailPoints.length - 1];
+
+            const velocityRatio = Math.min(Math.abs(playerVelY) / JUMP_FORCE, 1);
+            const baseAlpha = 0.5 + velocityRatio * 0.3;
+
+            ctx.save();
+
+            drawRibbon(leftEdges, rightEdges, tip, TRAIL_CYAN, baseAlpha, -TRAIL_OFFSET);
+
+            drawRibbon(leftEdges, rightEdges, tip, TRAIL_PINK, baseAlpha, TRAIL_OFFSET);
+
+            ctx.restore();
+        }
+
+        function drawRibbon(leftEdges, rightEdges, tip, color, alpha, offsetX) {
+            if (leftEdges.length < 2) return;
+
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+
+            const toScreenY = (worldY) => GAME_HEIGHT - worldY;
+
+            ctx.moveTo(leftEdges[0].x + offsetX, toScreenY(leftEdges[0].y));
+
+            for (let i = 0; i < leftEdges.length - 1; i++) {
+                const curr = leftEdges[i];
+                const next = leftEdges[i + 1];
+                
+                const cpX = curr.x + offsetX;
+                const cpY = toScreenY(curr.y);
+                const endX = (curr.x + next.x) / 2 + offsetX;
+                const endY = toScreenY((curr.y + next.y) / 2);
+                
+                ctx.quadraticCurveTo(cpX, cpY, endX, endY);
+            }
+
+            const lastLeft = leftEdges[leftEdges.length - 1];
+            ctx.lineTo(lastLeft.x + offsetX, toScreenY(lastLeft.y));
+
+            ctx.lineTo(tip.x + offsetX, toScreenY(tip.y));
+
+            for (let i = rightEdges.length - 1; i > 0; i--) {
+                const curr = rightEdges[i];
+                const prev = rightEdges[i - 1];
+                
+                const cpX = curr.x + offsetX;
+                const cpY = toScreenY(curr.y);
+                const endX = (curr.x + prev.x) / 2 + offsetX;
+                const endY = toScreenY((curr.y + prev.y) / 2);
+                
+                ctx.quadraticCurveTo(cpX, cpY, endX, endY);
+            }
+
+            ctx.lineTo(rightEdges[0].x + offsetX, toScreenY(rightEdges[0].y));
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function initParticles() {
+            for (let layer = 0; layer < PARTICLE_LAYERS; layer++) {
+                for (let i = 0; i < PARTICLE_COUNT / PARTICLE_LAYERS; i++) {
+                    particles.push(new Particle(layer));
+                }
+            }
+        }
+
+        let playerX = GAME_WIDTH / 2 - PLAYER_WIDTH / 2;
+        let playerY = INITIAL_PLATFORM_Y + PLATFORM_HEIGHT;
+        let playerVelX = 0;
+        let playerVelY = 0;
+        let score = 0;
+        let maxHeight = 0;
+        let platforms = [];
+        let gameOver = false;
+        let paused = false;
+        let scrollOffset = 0;
+        let lives = 5;
+        let difficultyLevel = 0;
+
+        // Load coins from localStorage or start at 0
+        let coins = parseInt(localStorage.getItem('gameCoins')) || 0;
+        console.log('[Coins] Coins loaded from localStorage:', coins);
+
+        // Load reviews completed from localStorage
+        let reviewsCompleted = parseInt(localStorage.getItem('reviewsCompleted')) || 0;
+        const MAX_REVIEWS = 10; // Número máximo de avaliações antes do lockout de 24 horas
+        console.log('[Reviews] Reviews completed loaded from localStorage:', reviewsCompleted);
+
+        let lastFrameTime = performance.now();
+        let deltaTime = 0;
+        const TARGET_FPS = 60;
+        const TARGET_FRAME_TIME = 1000 / TARGET_FPS;
+        const MAX_DELTA_TIME = TARGET_FRAME_TIME * 3;
+        
+        let frameCount = 0;
+        let lastFPSCheck = performance.now();
+
+        let squashStretch = {
+            scaleX: 1.0,
+            scaleY: 1.0,
+            targetScaleX: 1.0,
+            targetScaleY: 1.0,
+            transitioning: false,
+            transitionSpeed: 0.3,
+            lastVelY: 0
+        };
+
+        function updateSquashStretch() {
+            if (squashStretch.lastVelY < 0 && playerVelY === JUMP_FORCE) {
+                squashStretch.targetScaleX = 1.3;
+                squashStretch.targetScaleY = 0.7;
+                squashStretch.transitioning = true;
+            }
+            else if (squashStretch.lastVelY === JUMP_FORCE && playerVelY > JUMP_FORCE * 0.8) {
+                squashStretch.targetScaleX = 0.8;
+                squashStretch.targetScaleY = 1.25;
+                squashStretch.transitioning = true;
+            }
+            else if (Math.abs(playerVelY) < JUMP_FORCE * 0.5 && squashStretch.transitioning) {
+                squashStretch.targetScaleX = 1.0;
+                squashStretch.targetScaleY = 1.0;
+            }
+
+            const t = squashStretch.transitionSpeed;
+            squashStretch.scaleX += (squashStretch.targetScaleX - squashStretch.scaleX) * t;
+            squashStretch.scaleY += (squashStretch.targetScaleY - squashStretch.scaleY) * t;
+
+            if (Math.abs(squashStretch.scaleX - squashStretch.targetScaleX) < 0.01 &&
+                Math.abs(squashStretch.scaleY - squashStretch.targetScaleY) < 0.01) {
+                squashStretch.scaleX = squashStretch.targetScaleX;
+                squashStretch.scaleY = squashStretch.targetScaleY;
+                if (squashStretch.targetScaleX === 1.0 && squashStretch.targetScaleY === 1.0) {
+                    squashStretch.transitioning = false;
+                }
+            }
+
+            squashStretch.lastVelY = playerVelY;
+        }
+
+        const coinImage = new Image();
+        coinImage.src = 'assets/sprites/coin.svg';
+        coinImage.onerror = function() {
+            console.log('Failed to load coin image, using fallback design');
+        };
+
+        const playerImage = new Image();
+        playerImage.src = 'assets/sprites/player.svg';
+        playerImage.onerror = function() {
+            console.log('Failed to load player SVG, using fallback circle');
+        };
+
+        const logoImage = new Image();
+        logoImage.src = 'assets/sprites/logo.svg';
+        logoImage.onerror = function() {
+            console.log('Failed to load logo image');
+        };
+
+        const platformImage = new Image();
+        platformImage.src = 'assets/sprites/platform.svg';
+        platformImage.onerror = function() {
+            console.log('Failed to load platform image, using fallback design');
+        };
+
+        const platformDestructibleImage = new Image();
+        platformDestructibleImage.src = 'assets/sprites/platform-destructible.svg';
+        platformDestructibleImage.onerror = function() {
+            console.log('Failed to load destructible platform image, using fallback design');
+        };
+
+        const heartImage = new Image();
+        heartImage.src = 'assets/sprites/heart.svg';
+        heartImage.onerror = function() {
+            console.log('Failed to load heart image, using fallback emoji');
+        };
+
+        const balanceImage = new Image();
+        balanceImage.src = 'assets/sprites/balance.svg';
+        balanceImage.onerror = function() {
+            console.log('Failed to load balance image, using fallback text');
+        };
+
+        const shopImage = new Image();
+        shopImage.src = 'assets/sprites/shop.svg';
+        shopImage.onerror = function() {
+            console.log('Failed to load shop image, using fallback balloon');
+        };
+
+        const retryImage = new Image();
+        retryImage.src = 'assets/sprites/retry.svg';
+        retryImage.onerror = function() {
+            console.log('Failed to load retry image');
+        };
+
+        // =====================================================
+        // SFXManager - Sistema robusto de áudio (Web Audio + fallback)
+        // =====================================================
+        const SFXManager = (function() {
+            'use strict';
+            
+            let audioContext = null;
+            let buffers = {};
+            let pools = {};
+            let unlocked = false;
+            
+            // Tentar criar AudioContext
+            function getAudioContext() {
+                if (audioContext) return audioContext;
+                
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return null;
+                
+                try {
+                    audioContext = new AudioContextClass();
+                    return audioContext;
+                } catch (e) {
+                    console.warn('[SFXManager] AudioContext creation failed:', e);
+                    return null;
+                }
+            }
+            
+            // Carregar e decodificar áudio (Web Audio)
+            async function loadWebAudio(name, url) {
+                const ctx = getAudioContext();
+                if (!ctx) return false;
+                
+                try {
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    
+                    const arrayBuffer = await response.arrayBuffer();
+                    
+                    // Suporte a callback e Promise
+                    const buffer = await new Promise((resolve, reject) => {
+                        if (ctx.decodeAudioData.length > 1) {
+                            // Callback style (Safari antigo)
+                            ctx.decodeAudioData(arrayBuffer, resolve, reject);
+                        } else {
+                            // Promise style
+                            ctx.decodeAudioData(arrayBuffer).then(resolve).catch(reject);
+                        }
+                    });
+                    
+                    buffers[name] = buffer;
+                    console.debug(`[SFXManager] Loaded ${name} via Web Audio`);
+                    return true;
+                } catch (e) {
+                    console.warn(`[SFXManager] Web Audio load failed for ${name}:`, e);
+                    return false;
+                }
+            }
+            
+            // Criar pool de HTMLAudioElement (fallback)
+            function createAudioPool(name, url, poolSize = 10) {
+                pools[name] = [];
+                
+                for (let i = 0; i < poolSize; i++) {
+                    const audio = new Audio();
+                    audio.src = url;
+                    audio.preload = 'auto';
+                    audio.load();
+                    pools[name].push(audio);
+                }
+                
+                console.debug(`[SFXManager] Created audio pool for ${name} (${poolSize} instances)`);
+            }
+            
+            // Reproduzir via Web Audio
+            function playWebAudio(name, options = {}) {
+                const ctx = getAudioContext();
+                const buffer = buffers[name];
+                
+                if (!ctx || !buffer) return false;
+                
+                try {
+                    const source = ctx.createBufferSource();
+                    source.buffer = buffer;
+                    
+                    const gainNode = ctx.createGain();
+                    gainNode.gain.value = options.volume !== undefined ? options.volume : 1.0;
+                    
+                    source.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    
+                    if (options.playbackRate !== undefined) {
+                        source.playbackRate.value = options.playbackRate;
+                    }
+                    
+                    source.start(0);
+                    return true;
+                } catch (e) {
+                    console.warn(`[SFXManager] Web Audio play failed for ${name}:`, e);
+                    return false;
+                }
+            }
+            
+            // Reproduzir via pool de HTML Audio (fallback)
+            function playPoolAudio(name, options = {}) {
+                const pool = pools[name];
+                if (!pool || pool.length === 0) return false;
+                
+                // Encontrar áudio disponível ou menos usado
+                let target = null;
+                for (const audio of pool) {
+                    if (audio.paused || audio.ended) {
+                        target = audio;
+                        break;
+                    }
+                }
+                
+                // Se todos estiverem tocando, usar o primeiro
+                if (!target) target = pool[0];
+                
+                try {
+                    target.volume = options.volume !== undefined ? options.volume : 1.0;
+                    if (options.playbackRate !== undefined) {
+                        target.playbackRate = options.playbackRate;
+                    }
+                    
+                    target.currentTime = 0;
+                    target.play().catch(e => {
+                        console.warn(`[SFXManager] Pool audio play failed for ${name}:`, e);
+                    });
+                    
+                    return true;
+                } catch (e) {
+                    console.warn(`[SFXManager] Pool audio error for ${name}:`, e);
+                    return false;
+                }
+            }
+            
+            // API pública
+            return {
+                // Carregar som (tenta Web Audio, fallback para pool)
+                async load(name, url, options = {}) {
+                    const poolSize = options.poolSize || 10;
+                    
+                    // Tentar Web Audio primeiro
+                    const webAudioLoaded = await loadWebAudio(name, url);
+                    
+                    // Sempre criar pool como backup
+                    createAudioPool(name, url, poolSize);
+                    
+                    return webAudioLoaded || pools[name].length > 0;
+                },
+                
+                // Reproduzir som
+                play(name, options = {}) {
+                    // Tentar Web Audio primeiro
+                    if (buffers[name] && playWebAudio(name, options)) {
+                        return true;
+                    }
+                    
+                    // Fallback para pool
+                    return playPoolAudio(name, options);
+                },
+                
+                // Inicializar/desbloquear AudioContext no primeiro gesto do usuário
+                initOnUserGesture() {
+                    if (unlocked) return;
+                    
+                    const ctx = getAudioContext();
+                    if (!ctx) return;
+                    
+                    if (ctx.state === 'suspended') {
+                        ctx.resume().then(() => {
+                            console.debug('[SFXManager] AudioContext resumed');
+                            unlocked = true;
+                        }).catch(e => {
+                            console.warn('[SFXManager] AudioContext resume failed:', e);
+                        });
+                    } else {
+                        unlocked = true;
+                    }
+                }
+            };
+        })();
+        
+        // Criar instância global
+        const sfx = SFXManager;
+
+        // Pré-carregar som de salto
+        sfx.load('jump', 'sounds/jump.ogg', { poolSize: 10 });
+
+        // Pré-carregar som de moeda (coin collection)
+        sfx.load('coin', 'sounds/coin.ogg', { poolSize: 10 });
+
+        // Pré-carregar som de plataforma destrutível (destructible platform collision)
+        sfx.load('platform', 'sounds/platform.ogg', { poolSize: 8 });
+
+        // Pré-carregar som de game over
+        sfx.load('gameover', 'sounds/gameover.ogg', { poolSize: 3 });
+
+        // Pré-carregar som de notificação (payment received)
+        sfx.load('notification', 'sounds/notification.ogg', { poolSize: 5 });
+
+        // Pré-carregar som de respawn (player loses life)
+        sfx.load('respawn', 'sounds/respawn.ogg', { poolSize: 5 });
+
+        // Unlock de áudio no primeiro gesto (mobile)
+        const unlockAudio = () => {
+            sfx.initOnUserGesture();
+            document.removeEventListener('touchstart', unlockAudio);
+            document.removeEventListener('click', unlockAudio);
+        };
+        document.addEventListener('touchstart', unlockAudio);
+        document.addEventListener('click', unlockAudio);
+
+        class ShopSpark {
+            constructor(x, y) {
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 10 + Math.random() * 20;
+                
+                this.startX = x + Math.cos(angle) * distance;
+                this.startY = y + Math.sin(angle) * distance;
+                this.x = this.startX;
+                this.y = this.startY;
+                
+                this.velocityX = Math.cos(angle) * (0.008 + Math.random() * 0.008);
+                this.velocityY = Math.sin(angle) * (0.008 + Math.random() * 0.008) - 0.005;
+                
+                this.size = 2 + Math.random() * 4;
+                this.lifetime = 350 + Math.random() * 300;
+                this.age = 0;
+                this.color = Math.random() > 0.5 ? '#25f4ee' : '#fe2c55';
+            }
+            
+            update(deltaTime) {
+                this.age += deltaTime;
+                
+                this.x += this.velocityX * deltaTime;
+                this.y += this.velocityY * deltaTime;
+                
+                this.x += (Math.random() - 0.5) * 0.1;
+                
+                return this.age < this.lifetime;
+            }
+            
+            draw(ctx) {
+                const t = this.age / this.lifetime;
+                let alpha;
+                
+                if (t < 0.3) {
+                    alpha = t / 0.3;
+                } else if (t < 0.7) {
+                    alpha = 1.0;
+                } else {
+                    alpha = 1.0 - (t - 0.7) / 0.3;
+                }
+                
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.globalAlpha = alpha * 0.8;
+                ctx.fillStyle = this.color;
+                
+                ctx.shadowBlur = 3;
+                ctx.shadowColor = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.restore();
+            }
+        }
+        
+        let shopSparks = [];
+        let lastSparkSpawn = 0;
+        const SPARK_SPAWN_INTERVAL = 500;
+        const MAX_SPARKS = 6;
+
+        function drawConcentricGlow(ctx, x, y, radius, color, alpha, rings) {
+            rings = rings || 20;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            
+            for (let i = rings; i > 0; i--) {
+                const t = i / rings;
+                const r = radius * (0.5 + t * 1.5);
+                const a = alpha * Math.pow(1 - t, 2) * 0.15;
+                
+                ctx.globalAlpha = a;
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            ctx.restore();
+        }
+
+        let LOGO_SCALE_WIDTH = 0.8;
+        let LOGO_SCALE_HEIGHT = 0.42;
+        let LOGO_OPACITY = 0.2;
+
+        window.addEventListener('resize', () => {
+            GAME_WIDTH = window.innerWidth;
+            GAME_HEIGHT = window.innerHeight;
+            canvas.width = GAME_WIDTH;
+            canvas.height = GAME_HEIGHT;
+        });
+
+        function generatePlatforms() {
+            platforms = [];
+            
+            const firstPlatform = {
+                x: GAME_WIDTH / 2 - PLATFORM_WIDTH / 2,
+                y: INITIAL_PLATFORM_Y,
+                width: PLATFORM_WIDTH,
+                balloon: null,
+                coin: null,
+                moving: false,
+                velX: 0,
+                destructible: false,
+                hitsLeft: 0
+            };
+            firstPlatform.baseX = firstPlatform.x;
+            firstPlatform.phase = Math.random() * Math.PI * 2;
+            platforms.push(firstPlatform);
+            
+            let currentY = INITIAL_PLATFORM_Y + MIN_PLATFORM_SPACING;
+            let lastX = firstPlatform.x;
+            
+            for (let i = 0; i < 7; i++) {
+                let x;
+                do {
+                    x = Math.random() * (GAME_WIDTH - PLATFORM_WIDTH);
+                } while (Math.min(Math.abs(x - lastX), GAME_WIDTH - Math.abs(x - lastX)) < MIN_HORIZONTAL_DISTANCE);
+                lastX = x;
+                let y = currentY;
+                let platform = { x, y, width: PLATFORM_WIDTH, balloon: null, coin: null, moving: false, velX: 0, destructible: false, hitsLeft: 0 };
+                platform.baseX = x;
+                platform.phase = Math.random() * Math.PI * 2;
+                let hasPreviousBalloon = platforms[platforms.length - 1].balloon !== null;
+                if (!hasPreviousBalloon && Math.random() < BALLOON_FREQUENCY) {
+                    platform.balloon = {
+                        x: x + PLATFORM_WIDTH / 2,
+                        y: y + PLATFORM_HEIGHT + BALLOON_OFFSET,
+                        phase: Math.random() * Math.PI * 2
+                    };
+                }
+                if (platform.balloon === null && Math.random() < COIN_FREQUENCY) {
+                    platform.coin = {
+                        x: x + PLATFORM_WIDTH / 2,
+                        y: y + PLATFORM_HEIGHT + COIN_BASE_OFFSET + COIN_RADIUS + COIN_FLOAT_AMPLITUDE,
+                        phase: Math.random() * Math.PI * 2,
+                        spinPhase: Math.random() * Math.PI * 2,
+                        collected: false,
+                        collectTime: 0
+                    };
+                }
+                let destructibleChance = BASE_DESTRUCTIBLE_CHANCE + difficultyLevel * DESTRUCTIBLE_CHANCE_INCREASE;
+                destructibleChance = Math.min(destructibleChance, MAX_DESTRUCTIBLE_CHANCE);
+                if (score >= DESTRUCTIBLE_THRESHOLD && Math.random() < destructibleChance) {
+                    platform.destructible = true;
+                    platform.hitsLeft = DESTRUCTIBLE_HITS;
+                }
+                platforms.push(platform);
+                currentY += MIN_PLATFORM_SPACING + Math.random() * (MAX_PLATFORM_SPACING - MIN_PLATFORM_SPACING);
+            }
+            
+            if (lives === 3 && platforms.length >= 3) {
+                const thirdPlatform = platforms[2];
+                if (thirdPlatform.balloon === null) {
+                    thirdPlatform.balloon = {
+                        x: thirdPlatform.x + PLATFORM_WIDTH / 2,
+                        y: thirdPlatform.y + PLATFORM_HEIGHT + BALLOON_OFFSET,
+                        phase: Math.random() * Math.PI * 2
+                    };
+                    if (thirdPlatform.coin !== null) {
+                        thirdPlatform.coin = null;
+                    }
+                }
+            }
+        }
+
+        function updateLives() {
+            livesDisplay.innerHTML = '';
+            for (let i = 0; i < lives; i++) {
+                const heart = document.createElement('img');
+                heart.src = 'assets/sprites/heart.svg';
+                heart.style.width = '27.5px';
+                heart.style.height = '27.5px';
+                heart.onerror = function() {
+                    livesDisplay.innerHTML = '❤️'.repeat(lives);
+                };
+                livesDisplay.appendChild(heart);
+            }
+        }
+
+function updateWallet() {
+    walletDisplay.innerHTML = '';
+
+    const icon = document.createElement('img');
+    icon.src = 'assets/sprites/balance.svg';
+    icon.style.width = '33px';
+    icon.style.height = '33px';
+    icon.onerror = function() {
+        // fallback caso o ícone não carregue
+        walletDisplay.textContent = `$${walletBalance.toFixed(2)}`;
+    };
+    walletDisplay.appendChild(icon);
+
+    const value = document.createElement('span');
+    // adicionar o cifrão aqui (ou use toLocaleString para formatação)
+    value.textContent = `$${walletBalance.toFixed(2)}`;
+    walletDisplay.appendChild(value);
+
+    // Save balance to localStorage
+    localStorage.setItem('walletBalance', walletBalance.toFixed(2));
+    console.log('[Wallet] Balance saved to localStorage:', walletBalance.toFixed(2));
+}
+
+        function updateCoins() {
+            coinsDisplay.innerHTML = '';
+
+            const icon = document.createElement('img');
+            icon.src = 'assets/sprites/coin.svg';
+            icon.style.width = '33px';
+            icon.style.height = '33px';
+            icon.onerror = function() {
+                coinsDisplay.textContent = 'COINS: ' + coins;
+            };
+            coinsDisplay.appendChild(icon);
+
+            const value = document.createElement('span');
+            value.textContent = coins;
+            coinsDisplay.appendChild(value);
+
+            // Save coins to localStorage
+            localStorage.setItem('gameCoins', coins);
+            console.log('[Coins] Coins saved to localStorage:', coins);
+        }
+
+        // Pre-create notification element for better performance
+        let notificationElement = null;
+        let notificationTimeout = null;
+        let notificationHideTimeout = null;
+
+        function initNotification() {
+            if (notificationElement) return;
+
+            notificationElement = document.createElement('div');
+            notificationElement.className = 'notification';
+
+            // Create structure using DOM methods (faster than innerHTML)
+            const icon = document.createElement('img');
+            icon.src = 'assets/sprites/coin.svg';
+            icon.alt = 'coin';
+            icon.className = 'notification-icon';
+
+            const content = document.createElement('div');
+            content.className = 'notification-content';
+
+            const title = document.createElement('p');
+            title.className = 'notification-title';
+            title.textContent = 'Payment Received';
+
+            const text = document.createElement('p');
+            text.className = 'notification-text';
+            text.id = 'notification-reward-text';
+
+            content.appendChild(title);
+            content.appendChild(text);
+
+            notificationElement.appendChild(icon);
+            notificationElement.appendChild(content);
+
+            document.body.appendChild(notificationElement);
+        }
+
+        function showNotification(reward, balance) {
+            // Initialize notification element if not created yet
+            if (!notificationElement) {
+                initNotification();
+            }
+
+            // Clear any pending timeouts
+            if (notificationTimeout) clearTimeout(notificationTimeout);
+            if (notificationHideTimeout) clearTimeout(notificationHideTimeout);
+
+            // Update text content (muito mais leve que innerHTML)
+            const rewardText = notificationElement.querySelector('#notification-reward-text');
+            rewardText.textContent = `Another $${reward.toFixed(2)} added to your wallet`;
+
+            // Remove hide class if exists
+            notificationElement.classList.remove('hide');
+
+            // Force a reflow to restart animation
+            void notificationElement.offsetWidth;
+
+            // Show notification
+            notificationElement.classList.add('show');
+
+            // Reproduzir som de notificação com menor volume para não interferir
+            sfx.play('notification', { volume: 0.4 });
+
+            // Hide after 2.5 seconds (mais rápido = menos interferência)
+            notificationHideTimeout = setTimeout(() => {
+                notificationElement.classList.remove('show');
+                notificationElement.classList.add('hide');
+
+                // Remove hide class after animation
+                notificationTimeout = setTimeout(() => {
+                    notificationElement.classList.remove('hide');
+                }, 250);
+            }, 2500);
+        }
+
+        // =====================================================
+        // 24-HOUR LOCKOUT TIMER SYSTEM
+        // =====================================================
+        let countdownInterval = null;
+
+        function setLockoutTimer() {
+            const lockoutTime = Date.now() + (24 * 60 * 60 * 1000); // 24 hours from now
+            localStorage.setItem('lockoutUntil', lockoutTime);
+            console.log('[Lockout] Timer set for 24 hours');
+            return lockoutTime;
+        }
+
+        function getLockoutTime() {
+            return parseInt(localStorage.getItem('lockoutUntil')) || null;
+        }
+
+        function isLocked() {
+            const lockoutTime = getLockoutTime();
+            if (!lockoutTime) return false;
+
+            const now = Date.now();
+            if (now < lockoutTime) {
+                return true;
+            } else {
+                // Lockout expired, reset everything
+                resetLockout();
+                return false;
+            }
+        }
+
+        function resetLockout() {
+            localStorage.removeItem('lockoutUntil');
+            localStorage.setItem('reviewsCompleted', '0');
+            reviewsCompleted = 0;
+            console.log('[Lockout] Timer expired, reviews reset');
+        }
+
+        function updateCountdownDisplay() {
+            const lockoutTime = getLockoutTime();
+            if (!lockoutTime) return;
+
+            const now = Date.now();
+            const timeLeft = lockoutTime - now;
+
+            if (timeLeft <= 0) {
+                resetLockout();
+                if (countdownInterval) {
+                    clearInterval(countdownInterval);
+                    countdownInterval = null;
+                }
+                location.reload(); // Reload to unlock
+                return;
+            }
+
+            const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+            const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+
+            const timerDisplay = document.getElementById('timerDisplay');
+            if (timerDisplay) {
+                timerDisplay.textContent = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            }
+        }
+
+        function showGameOverScreen(reason = 'died') {
+            const gameOverScreen = document.getElementById('gameOverScreen');
+            const finalBalance = document.getElementById('finalBalance');
+            const gameOverMessage = document.getElementById('gameOverMessage');
+            const countdownTimer = document.getElementById('countdownTimer');
+            const watchVideoBtn = document.getElementById('watchVideoBtn');
+            const playAgainBtn = document.getElementById('playAgainBtn');
+
+            finalBalance.textContent = `Your current balance: $${walletBalance.toFixed(2)}`;
+
+            // Hide all buttons first
+            watchVideoBtn.style.display = 'none';
+            playAgainBtn.style.display = 'none';
+            countdownTimer.style.display = 'none';
+
+            // Determine which UI to show based on reason
+            if (reviewsCompleted >= MAX_REVIEWS) {
+                // User completed 10 reviews - Show 24h countdown
+                if (!getLockoutTime()) {
+                    setLockoutTimer();
+                }
+                gameOverMessage.style.display = 'none';
+                countdownTimer.style.display = 'block';
+
+                // Start countdown update
+                updateCountdownDisplay();
+                if (countdownInterval) clearInterval(countdownInterval);
+                countdownInterval = setInterval(updateCountdownDisplay, 1000);
+
+                console.log('[Game Over] Reason: Max reviews reached');
+            } else if (reason === 'died' || lives <= 0) {
+                // User lost all lives - Show Play Again button
+                gameOverMessage.textContent = 'You lost all your lives! Try again to earn more.';
+                gameOverMessage.style.display = 'block';
+                playAgainBtn.style.display = 'inline-block';
+
+                console.log('[Game Over] Reason: Lost all lives');
+            } else {
+                // Normal game over - Show Watch Video button
+                gameOverMessage.textContent = 'Get 10 more reviews! Watch a short 4-minute video and then register your bank account to withdraw your funds.';
+                gameOverMessage.style.display = 'block';
+                watchVideoBtn.style.display = 'inline-block';
+
+                console.log('[Game Over] Reason: Normal game over');
+            }
+
+            gameOverScreen.style.display = 'flex';
+            paused = true;
+
+            // Reproduzir som de game over
+            sfx.play('gameover', { volume: 0.7 });
+        }
+
+        function resetAndRespawn() {
+            scrollOffset = 0;
+            maxHeight = 0;
+            score = 0;
+            coins = 0;
+            difficultyLevel = 0;
+            MIN_PLATFORM_SPACING = 90;
+            MAX_PLATFORM_SPACING = 130;
+            PLATFORM_WIDTH = 120;
+            MIN_HORIZONTAL_DISTANCE = 0;
+            
+            shopSparks = [];
+            lastSparkSpawn = 0;
+            
+            squashStretch.scaleX = 1.0;
+            squashStretch.scaleY = 1.0;
+            squashStretch.targetScaleX = 1.0;
+            squashStretch.targetScaleY = 1.0;
+            squashStretch.transitioning = false;
+            squashStretch.lastVelY = 0;
+            
+            generatePlatforms();
+            
+            const firstPlatform = platforms[0];
+            playerX = firstPlatform.x + firstPlatform.width / 2 - PLAYER_WIDTH / 2;
+            playerY = firstPlatform.y + PLATFORM_HEIGHT;
+            playerVelY = JUMP_FORCE;
+            playerVelX = 0;
+            
+            const newCenterX = playerX + PLAYER_WIDTH / 2;
+            const newBaseY = playerY - PLAYER_WIDTH / 2;
+            for (let i = 0; i < trailPoints.length; i++) {
+                trailPoints[i] = {x: newCenterX, y: newBaseY};
+            }
+            
+            scoreDisplay.textContent = 'Score: ' + score;
+            updateCoins();
+            
+            lastFrameTime = performance.now();
+        }
+
+        function updatePlatforms() {
+            const timeScale = deltaTime / TARGET_FRAME_TIME;
+            
+            platforms.forEach(p => {
+                if (p.moving) {
+                    p.x += p.velX * timeScale;
+                    if (p.x <= 0) {
+                        p.x = 0;
+                        p.velX = -p.velX;
+                    } else if (p.x >= GAME_WIDTH - p.width) {
+                        p.x = GAME_WIDTH - p.width;
+                        p.velX = -p.velX;
+                    }
+                } else {
+                    p.x = p.baseX + Math.sin(Date.now() / PLATFORM_SWAY_PERIOD + p.phase) * PLATFORM_SWAY_AMPLITUDE;
+                }
+                if (p.balloon) {
+                    p.balloon.x = p.x + p.width / 2;
+                }
+                if (p.coin) {
+                    p.coin.x = p.x + p.width / 2;
+                }
+            });
+        }
+
+        function checkBalloonCollision(p) {
+            if (p.balloon) {
+                const floatOffset = Math.sin(Date.now() / COIN_FLOAT_SPEED + p.balloon.phase) * COIN_FLOAT_AMPLITUDE;
+                
+                const swayTime = Date.now() / 800;
+                const swayOffsetX = Math.sin(swayTime) * 6;
+                const swayBobY = Math.sin(swayTime * 2) * 2.5;
+                
+                const balloonX = p.balloon.x + swayOffsetX;
+                const balloonY = p.balloon.y - floatOffset - swayBobY;
+                const balloonRadius = BALLOON_RADIUS * 2 * 1.05;
+                const playerLeft = playerX;
+                const playerRight = playerX + PLAYER_WIDTH;
+                const playerTop = playerY + PLAYER_HEIGHT;
+                const playerBottom = playerY;
+                const dx = balloonX - Math.max(playerLeft, Math.min(balloonX, playerRight));
+                const dy = balloonY - Math.max(playerBottom, Math.min(balloonY, playerTop));
+                if ((dx * dx + dy * dy) < (balloonRadius * balloonRadius)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function checkCoinCollision(p) {
+            if (p.coin && !p.coin.collected) {
+                const floatOffset = Math.sin(Date.now() / COIN_FLOAT_SPEED + p.coin.phase) * COIN_FLOAT_AMPLITUDE;
+                const effectiveCoinY = p.coin.y - floatOffset;
+                const coinX = p.coin.x;
+                const coinY = effectiveCoinY;
+                const playerLeft = playerX;
+                const playerRight = playerX + PLAYER_WIDTH;
+                const playerTop = playerY + PLAYER_HEIGHT;
+                const playerBottom = playerY;
+                const dx = coinX - Math.max(playerLeft, Math.min(coinX, playerRight));
+                const dy = coinY - Math.max(playerBottom, Math.min(coinY, playerTop));
+                if ((dx * dx + dy * dy) < (COIN_RADIUS * COIN_RADIUS)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        async function startAdPopup() {
+            paused = true;
+            
+            // Obter próximo vídeo e avatar da fila gerenciada
+            const videoSrc = await AdQueue.getNextVideo();
+            const avatarSrc = await AdQueue.getNextAvatar();
+            const creatorName = AdQueue.getCurrentCreatorName();
+            
+            // Configurar vídeo com preload
+            adVideo.preload = 'auto';
+            adVideo.src = videoSrc;
+            adVideo.load();
+            
+            // Configurar avatar e nome do criador
+            const creatorAvatar = document.getElementById('creatorAvatar');
+            const creatorNameText = document.getElementById('creatorNameText');
+            creatorAvatar.src = avatarSrc;
+            creatorNameText.textContent = creatorName;
+            
+            // Abrir modal
+            adModal.style.display = 'flex';
+            adVideo.play();
+            
+            let timeLeft = 5;
+            const totalTime = 5;
+            const circumference = 2 * Math.PI * 10;
+            
+            timerProgress.style.strokeDashoffset = circumference;
+            timerText.textContent = 'Watch for 5 seconds';
+            notRelevantBtn.disabled = true;
+            relevantBtn.disabled = true;
+            
+            const countdown = setInterval(() => {
+                timeLeft--;
+                
+                const progress = (totalTime - timeLeft) / totalTime;
+                const offset = circumference - (progress * circumference);
+                timerProgress.style.strokeDashoffset = offset;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(countdown);
+                    timerProgress.style.strokeDashoffset = 0;
+                    notRelevantBtn.disabled = false;
+                    relevantBtn.disabled = false;
+                }
+            }, 1000);
+        }
+        
+        // Função para limpar recursos do vídeo ao fechar popup
+        function closeAdPopup() {
+            adModal.style.display = 'none';
+            adVideo.pause();
+            adVideo.removeAttribute('src');
+            adVideo.load(); // Libera decodificador
+            paused = false;
+            lastFrameTime = performance.now();
+        }
+
+        function draw() {
+            ctx.fillStyle = TIKTOK_BLACK;
+            ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+
+            const gradient = ctx.createLinearGradient(0, 0, 0, GAME_HEIGHT);
+            gradient.addColorStop(0, TIKTOK_BLACK);
+            gradient.addColorStop(0.5, 'rgba(8, 8, 8, 0.95)');
+            gradient.addColorStop(1, 'rgba(0, 112, 149, 0.5)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+
+            if (logoImage.complete && logoImage.naturalWidth > 0) {
+                const logoWidth = GAME_WIDTH * LOGO_SCALE_WIDTH;
+                const logoHeight = GAME_HEIGHT * LOGO_SCALE_HEIGHT;
+                const logoX = (GAME_WIDTH - logoWidth) / 2;
+                const logoY = (GAME_HEIGHT - logoHeight) / 2;
+                ctx.save();
+                ctx.globalAlpha = LOGO_OPACITY;
+                ctx.drawImage(logoImage, logoX, logoY, logoWidth, logoHeight);
+                ctx.restore();
+            }
+
+            particles.forEach(particle => {
+                particle.update(scrollOffset);
+                particle.draw(ctx);
+            });
+
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
+            ctx.shadowBlur = 5;
+            ctx.shadowOffsetX = 2;
+            ctx.shadowOffsetY = 2;
+
+            platforms.forEach(p => {
+                if (p.destructible) {
+                    if (platformDestructibleImage.complete && platformDestructibleImage.naturalWidth > 0) {
+                        ctx.drawImage(
+                            platformDestructibleImage,
+                            p.x,
+                            GAME_HEIGHT - p.y - PLATFORM_HEIGHT,
+                            p.width,
+                            PLATFORM_HEIGHT
+                        );
+                    } else {
+                        const platformGradient = ctx.createLinearGradient(0, GAME_HEIGHT - p.y - PLATFORM_HEIGHT, 0, GAME_HEIGHT - p.y);
+                        platformGradient.addColorStop(0, '#FF3A3A');
+                        platformGradient.addColorStop(0.5, '#FF2A2A');
+                        platformGradient.addColorStop(1, '#FF1A1A');
+                        
+                        ctx.fillStyle = platformGradient;
+                        ctx.beginPath();
+                        ctx.roundRect(p.x, GAME_HEIGHT - p.y - PLATFORM_HEIGHT, p.width, PLATFORM_HEIGHT, 6);
+                        ctx.fill();
+                        
+                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                } else {
+                    if (platformImage.complete && platformImage.naturalWidth > 0) {
+                        ctx.drawImage(
+                            platformImage,
+                            p.x,
+                            GAME_HEIGHT - p.y - PLATFORM_HEIGHT,
+                            p.width,
+                            PLATFORM_HEIGHT
+                        );
+                    } else {
+                        const platformGradient = ctx.createLinearGradient(0, GAME_HEIGHT - p.y - PLATFORM_HEIGHT, 0, GAME_HEIGHT - p.y);
+                        platformGradient.addColorStop(0, '#3A3A3A');
+                        platformGradient.addColorStop(0.5, '#2A2A2A');
+                        platformGradient.addColorStop(1, '#1A1A1A');
+                        
+                        ctx.fillStyle = platformGradient;
+                        ctx.beginPath();
+                        ctx.roundRect(p.x, GAME_HEIGHT - p.y - PLATFORM_HEIGHT, p.width, PLATFORM_HEIGHT, 6);
+                        ctx.fill();
+                        
+                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+                
+                if (p.balloon) {
+                    const floatOffset = Math.sin(Date.now() / COIN_FLOAT_SPEED + p.balloon.phase) * COIN_FLOAT_AMPLITUDE;
+                    
+                    const balloonSize = BALLOON_RADIUS * 4 * 1.05;
+                    const screenY = GAME_HEIGHT - p.balloon.y + floatOffset;
+                    
+                    if (shopImage.complete && shopImage.naturalWidth > 0) {
+                        ctx.save();
+                        
+                        const pulse = Math.sin(Date.now() / 300) * 0.15 + 0.85;
+                        const glowAlpha = 0.6 * pulse;
+                        
+                        const swayTime = Date.now() / 800;
+                        const swayRotation = Math.sin(swayTime) * 0.105;
+                        const swayOffsetX = Math.sin(swayTime) * 6;
+                        const swayBobY = Math.sin(swayTime * 2) * 2.5;
+                        
+                        const finalX = p.balloon.x + swayOffsetX;
+                        const finalY = screenY + swayBobY;
+                        
+                        if (!paused) {
+                            const now = Date.now();
+                            if (now - lastSparkSpawn > SPARK_SPAWN_INTERVAL && shopSparks.length < MAX_SPARKS) {
+                                if (Math.random() < 0.6) {
+                                    shopSparks.push(new ShopSpark(finalX, finalY));
+                                    lastSparkSpawn = now;
+                                }
+                            }
+                        }
+                        
+                        const sparkDeltaTime = Math.min(deltaTime, MAX_DELTA_TIME);
+                        shopSparks = shopSparks.filter(spark => {
+                            const alive = spark.update(sparkDeltaTime);
+                            if (alive) {
+                                spark.draw(ctx);
+                            }
+                            return alive;
+                        });
+                        
+                        drawConcentricGlow(
+                            ctx,
+                            finalX,
+                            finalY,
+                            balloonSize * 0.8,
+                            TIKTOK_CYAN,
+                            glowAlpha,
+                            25
+                        );
+                        
+                        ctx.translate(finalX, finalY);
+                        ctx.rotate(swayRotation);
+                        
+                        ctx.globalCompositeOperation = 'source-over';
+                        ctx.globalAlpha = 1;
+                        ctx.drawImage(
+                            shopImage, 
+                            -balloonSize / 2, 
+                            -balloonSize / 2,
+                            balloonSize, 
+                            balloonSize
+                        );
+                        
+                        ctx.restore();
+                    } else {
+                        ctx.fillStyle = TIKTOK_RED;
+                        ctx.beginPath();
+                        ctx.arc(p.balloon.x, GAME_HEIGHT - p.balloon.y + floatOffset, BALLOON_RADIUS, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+                
+                if (p.coin && coinImage.complete && coinImage.naturalWidth > 0) {
+                    let floatOffset = 0;
+                    let scaleX = 1;
+                    let scaleY = 1;
+                    let alpha = 1;
+                    if (p.coin.collected) {
+                        const timeSince = Date.now() - p.coin.collectTime;
+                        if (timeSince > COIN_COLLECT_DURATION) {
+                            p.coin = null;
+                            return;
+                        }
+                        const t = timeSince / COIN_COLLECT_DURATION;
+                        scaleX = 1 + 0.5 * t;
+                        scaleY = 1 + 0.5 * t;
+                        alpha = 1 - t;
+                    } else {
+                        floatOffset = Math.sin(Date.now() / COIN_FLOAT_SPEED + p.coin.phase) * COIN_FLOAT_AMPLITUDE;
+                        scaleX = Math.abs(Math.cos(Date.now() / COIN_SPIN_SPEED + p.coin.spinPhase));
+                    }
+                    const screenY = GAME_HEIGHT - p.coin.y + floatOffset;
+                    
+                    ctx.save();
+                    
+                    const pulse = Math.sin(Date.now() / 300) * 0.15 + 0.85;
+                    const glowAlpha = alpha * (0.3 + 0.3 * Math.abs(scaleX)) * pulse;
+                    const glowScale = 0.8 + 0.2 * Math.abs(scaleX);
+                    
+                    drawConcentricGlow(
+                        ctx,
+                        p.coin.x,
+                        screenY,
+                        COIN_RADIUS * 0.9 * glowScale,
+                        '#FFD700',
+                        glowAlpha,
+                        20
+                    );
+                    
+                    ctx.translate(p.coin.x, screenY);
+                    ctx.scale(scaleX, scaleY);
+                    ctx.globalAlpha = alpha;
+                    
+                    ctx.drawImage(coinImage, -COIN_RADIUS, -COIN_RADIUS, COIN_RADIUS * 2, COIN_RADIUS * 2);
+                    ctx.restore();
+                } else if (p.coin) {
+                    let floatOffset = 0;
+                    let alpha = 1;
+                    if (p.coin.collected) {
+                        const timeSince = Date.now() - p.coin.collectTime;
+                        if (timeSince > COIN_COLLECT_DURATION) {
+                            p.coin = null;
+                            return;
+                        }
+                        const t = timeSince / COIN_COLLECT_DURATION;
+                        alpha = 1 - t;
+                    } else {
+                        floatOffset = Math.sin(Date.now() / COIN_FLOAT_SPEED + p.coin.phase) * COIN_FLOAT_AMPLITUDE;
+                    }
+                    const screenY = GAME_HEIGHT - p.coin.y + floatOffset;
+                    ctx.save();
+                    
+                    drawConcentricGlow(
+                        ctx,
+                        p.coin.x,
+                        screenY,
+                        COIN_RADIUS * 0.9,
+                        '#FFD700',
+                        alpha * 0.5,
+                        20
+                    );
+                    
+                    ctx.globalAlpha = alpha;
+                    const coinGradient = ctx.createRadialGradient(p.coin.x, screenY, 0, p.coin.x, screenY, COIN_RADIUS);
+                    coinGradient.addColorStop(0, '#FFD700');
+                    coinGradient.addColorStop(0.7, '#FFA500');
+                    coinGradient.addColorStop(1, '#FF8C00');
+                    ctx.fillStyle = coinGradient;
+                    ctx.beginPath();
+                    ctx.arc(p.coin.x, screenY, COIN_RADIUS, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#FFD700';
+                    ctx.font = 'bold ' + COIN_RADIUS + 'px TikTokSans, Arial';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('$', p.coin.x, screenY);
+                    ctx.restore();
+                }
+            });
+
+            ctx.shadowColor = 'transparent';
+            ctx.shadowBlur = 0;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 0;
+
+            drawTrails();
+
+            const centerX = playerX + PLAYER_WIDTH / 2;
+            const centerY = GAME_HEIGHT - playerY - PLAYER_HEIGHT / 2;
+            const radius = PLAYER_WIDTH / 2;
+
+            ctx.save();
+
+            ctx.translate(centerX, centerY);
+            ctx.scale(squashStretch.scaleX, squashStretch.scaleY);
+            ctx.translate(-centerX, -centerY);
+
+            const yOffset = (1 - squashStretch.scaleY) * radius;
+
+            if (playerImage.complete && playerImage.naturalWidth > 0) {
+                ctx.drawImage(
+                    playerImage,
+                    playerX,
+                    GAME_HEIGHT - playerY - PLAYER_HEIGHT + yOffset,
+                    PLAYER_WIDTH,
+                    PLAYER_HEIGHT
+                );
+            } else {
+                const adjustedCenterY = centerY + yOffset;
+                
+                ctx.globalAlpha = 0.5;
+                ctx.fillStyle = TRAIL_CYAN;
+                ctx.beginPath();
+                ctx.arc(centerX - 3, adjustedCenterY, radius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = TRAIL_PINK;
+                ctx.beginPath();
+                ctx.arc(centerX + 3, adjustedCenterY, radius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = TIKTOK_WHITE;
+                ctx.beginPath();
+                ctx.arc(centerX, adjustedCenterY, radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+
+        function updatePlayer() {
+            const timeScale = deltaTime / TARGET_FRAME_TIME;
+            
+            playerVelY += GRAVITY * timeScale;
+            playerVelY = Math.max(playerVelY, -MAX_FALL_SPEED);
+            playerX += playerVelX * timeScale;
+            let oldY = playerY;
+            playerY += playerVelY * timeScale;
+
+            if (playerX > GAME_WIDTH) playerX = -PLAYER_WIDTH;
+            if (playerX < -PLAYER_WIDTH) playerX = GAME_WIDTH;
+
+            platforms.forEach(p => {
+                if (p.coin && checkCoinCollision(p)) {
+                    p.coin.collected = true;
+                    p.coin.collectTime = Date.now();
+                    coins++;
+                    updateCoins();
+                    sfx.play('coin', { volume: 0.9 });
+                }
+            });
+
+            let collided = false;
+            for (let i = platforms.length - 1; i >= 0; i--) {
+                const p = platforms[i];
+                const platformTop = p.y + PLATFORM_HEIGHT;
+                if (
+                    playerVelY < 0 &&
+                    playerX + PLAYER_WIDTH > p.x &&
+                    playerX < p.x + p.width &&
+                    oldY >= platformTop &&
+                    playerY < platformTop
+                ) {
+                    playerY = platformTop;
+                    playerVelY = JUMP_FORCE;
+                    collided = true;
+                    
+                    // Reproduzir som de salto
+                    sfx.play('jump', { volume: 0.5 });
+                    
+                    if (checkBalloonCollision(p)) {
+                        p.balloon = null;
+                        shopSparks = [];
+                        startAdPopup();
+                    }
+                    if (p.destructible) {
+                        sfx.play('platform', { volume: 0.8 });
+                        p.hitsLeft--;
+                        if (p.hitsLeft <= 0) {
+                            platforms.splice(i, 1);
+                        }
+                    }
+                    break;
+                }
+            }
+
+            if (playerY > GAME_HEIGHT / 2 && playerVelY > 0) {
+                const scrollAmount = playerVelY * timeScale;
+                scrollOffset += scrollAmount;
+                playerY -= scrollAmount;
+                platforms.forEach(p => {
+                    p.y -= scrollAmount;
+                    if (p.balloon) {
+                        p.balloon.y -= scrollAmount;
+                    }
+                    if (p.coin) {
+                        p.coin.y -= scrollAmount;
+                    }
+                });
+            }
+
+            while (platforms.length > 0 && platforms[0].y < -PLATFORM_HEIGHT) {
+                platforms.shift();
+            }
+
+            while (platforms.length < 8) {
+                let lastY = platforms.length > 0 ? platforms[platforms.length - 1].y : GAME_HEIGHT / 2;
+                let lastX = platforms.length > 0 ? platforms[platforms.length - 1].x : GAME_WIDTH / 2;
+                let x;
+                let attempts = 0;
+                do {
+                    x = Math.random() * (GAME_WIDTH - PLATFORM_WIDTH);
+                    attempts++;
+                    if (attempts > 100) {
+                        x = (lastX + GAME_WIDTH / 2) % GAME_WIDTH;
+                        break;
+                    }
+                } while (Math.min(Math.abs(x - lastX), GAME_WIDTH - Math.abs(x - lastX)) < MIN_HORIZONTAL_DISTANCE);
+                let y = lastY + MIN_PLATFORM_SPACING + Math.random() * (MAX_PLATFORM_SPACING - MIN_PLATFORM_SPACING);
+                let platform = { x, y, width: PLATFORM_WIDTH, balloon: null, coin: null, moving: false, velX: 0, destructible: false, hitsLeft: 0 };
+                platform.baseX = x;
+                platform.phase = Math.random() * Math.PI * 2;
+                let hasPreviousBalloon = platforms.length > 0 && platforms[platforms.length - 1].balloon !== null;
+                if (!hasPreviousBalloon && Math.random() < BALLOON_FREQUENCY) {
+                    platform.balloon = {
+                        x: x + PLATFORM_WIDTH / 2,
+                        y: y + PLATFORM_HEIGHT + BALLOON_OFFSET,
+                        phase: Math.random() * Math.PI * 2
+                    };
+                }
+                if (platform.balloon === null && Math.random() < COIN_FREQUENCY) {
+                    platform.coin = {
+                        x: x + PLATFORM_WIDTH / 2,
+                        y: y + PLATFORM_HEIGHT + COIN_BASE_OFFSET + COIN_RADIUS + COIN_FLOAT_AMPLITUDE,
+                        phase: Math.random() * Math.PI * 2,
+                        spinPhase: Math.random() * Math.PI * 2,
+                        collected: false,
+                        collectTime: 0
+                    };
+                }
+                let movingChance = BASE_MOVING_CHANCE + difficultyLevel * MOVING_CHANCE_INCREASE;
+                movingChance = Math.min(movingChance, MAX_MOVING_CHANCE);
+                if (score >= MOVING_PLATFORM_THRESHOLD && Math.random() < movingChance) {
+                    platform.moving = true;
+                    platform.velX = (Math.random() > 0.5 ? MOVING_PLATFORM_SPEED : -MOVING_PLATFORM_SPEED);
+                }
+                let destructibleChance = BASE_DESTRUCTIBLE_CHANCE + difficultyLevel * DESTRUCTIBLE_CHANCE_INCREASE;
+                destructibleChance = Math.min(destructibleChance, MAX_DESTRUCTIBLE_CHANCE);
+                if (score >= DESTRUCTIBLE_THRESHOLD && Math.random() < destructibleChance) {
+                    platform.destructible = true;
+                    platform.hitsLeft = DESTRUCTIBLE_HITS;
+                }
+                platforms.push(platform);
+            }
+
+            maxHeight = Math.max(maxHeight, scrollOffset);
+            score = Math.floor(maxHeight / 10);
+            scoreDisplay.textContent = 'SCORE: ' + score;
+
+            let targetLevel = Math.min(Math.floor(score / DIFFICULTY_THRESHOLD), MAX_DIFFICULTY_LEVEL);
+            if (targetLevel > difficultyLevel) {
+                let levelsToIncrease = targetLevel - difficultyLevel;
+                for (let i = 0; i < levelsToIncrease; i++) {
+                    MIN_PLATFORM_SPACING += SPACING_INCREASE;
+                    MAX_PLATFORM_SPACING += SPACING_INCREASE;
+                    MIN_HORIZONTAL_DISTANCE += HORIZONTAL_INCREASE;
+                    PLATFORM_WIDTH = Math.max(PLATFORM_WIDTH - WIDTH_DECREASE, MIN_PLATFORM_WIDTH);
+                    MAX_PLATFORM_SPACING = Math.min(MAX_PLATFORM_SPACING, MAX_MAX_SPACING);
+                    MIN_HORIZONTAL_DISTANCE = Math.min(MIN_HORIZONTAL_DISTANCE, MAX_MIN_HORIZONTAL);
+                }
+                difficultyLevel = targetLevel;
+            }
+
+            if (playerY < -PLAYER_HEIGHT) {
+                lives--;
+                updateLives();
+                if (lives > 0) {
+                    // Reproduzir som de respawn quando perde uma vida
+                    sfx.play('respawn', { volume: 0.7 });
+                    resetAndRespawn();
+                } else {
+                    gameOver = true;
+                    showGameOverScreen('died');
+                }
+            }
+        }
+
+        function gameLoop(currentTime) {
+            if (!lastFrameTime) lastFrameTime = currentTime;
+            deltaTime = currentTime - lastFrameTime;
+            
+            deltaTime = Math.min(deltaTime, MAX_DELTA_TIME);
+            
+            if (deltaTime < 1) deltaTime = TARGET_FRAME_TIME;
+            
+            lastFrameTime = currentTime;
+            
+            frameCount++;
+            if (currentTime - lastFPSCheck >= 1000) {
+                frameCount = 0;
+                lastFPSCheck = currentTime;
+            }
+            
+            if (!gameOver && !paused) {
+                updatePlatforms();
+                updateTrails();
+                updateSquashStretch();
+                updatePlayer();
+                draw();
+            } else if (!gameOver && paused) {
+                draw();
+            }
+            
+            requestAnimationFrame(gameLoop);
+        }
+
+        let touchStartX = null;
+
+        canvas.addEventListener('touchstart', e => {
+            e.preventDefault();
+            if (e.touches.length > 0) {
+                const touchX = e.touches[0].clientX;
+                const touchY = e.touches[0].clientY;
+                let balloonTapped = false;
+                platforms.forEach(p => {
+                    if (p.balloon) {
+                        const floatOffset = Math.sin(Date.now() / COIN_FLOAT_SPEED + p.balloon.phase) * COIN_FLOAT_AMPLITUDE;
+                        
+                        const swayTime = Date.now() / 800;
+                        const swayOffsetX = Math.sin(swayTime) * 6;
+                        const swayBobY = Math.sin(swayTime * 2) * 2.5;
+                        
+                        const balloonScreenX = p.balloon.x + swayOffsetX;
+                        const balloonScreenY = GAME_HEIGHT - p.balloon.y + floatOffset + swayBobY;
+                        const balloonRadius = BALLOON_RADIUS * 2 * 1.05;
+                        const dx = touchX - balloonScreenX;
+                        const dy = touchY - balloonScreenY;
+                        if (dx * dx + dy * dy < balloonRadius * balloonRadius) {
+                            balloonTapped = true;
+                            p.balloon = null;
+                            shopSparks = [];
+                            paused = true;
+                            adModal.style.display = 'flex';
+                            adVideo.play();
+                        }
+                    }
+                });
+                if (!balloonTapped) {
+                    touchStartX = touchX;
+                }
+            }
+        });
+
+        canvas.addEventListener('touchmove', e => {
+            e.preventDefault();
+            if (e.touches.length > 0 && touchStartX !== null) {
+                const touchX = e.touches[0].clientX;
+                const deltaX = touchX - touchStartX;
+                playerVelX = deltaX / 10;
+                if (Math.abs(playerVelX) > MOVE_SPEED) {
+                    playerVelX = Math.sign(playerVelX) * MOVE_SPEED;
+                }
+            }
+        });
+
+        canvas.addEventListener('touchend', e => {
+            e.preventDefault();
+            playerVelX = 0;
+            touchStartX = null;
+        });
+
+        leftBtn.addEventListener('touchstart', e => {
+            e.preventDefault();
+            playerVelX = -MOVE_SPEED;
+        });
+        leftBtn.addEventListener('touchend', e => {
+            e.preventDefault();
+            playerVelX = 0;
+        });
+        rightBtn.addEventListener('touchstart', e => {
+            e.preventDefault();
+            playerVelX = MOVE_SPEED;
+        });
+        rightBtn.addEventListener('touchend', e => {
+            e.preventDefault();
+            playerVelX = 0;
+        });
+
+        retryBtn.addEventListener('click', () => {
+            if (lives > 0 && !gameOver) {
+                retryBtn.classList.add('clicked');
+                setTimeout(() => retryBtn.classList.remove('clicked'), 400);
+                lives--;
+                updateLives();
+                if (lives > 0) {
+                    resetAndRespawn();
+                } else {
+                    gameOver = true;
+                    showGameOverScreen('died');
+                }
+            }
+        });
+
+        retryBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (lives > 0 && !gameOver) {
+                retryBtn.classList.add('clicked');
+                setTimeout(() => retryBtn.classList.remove('clicked'), 400);
+                lives--;
+                updateLives();
+                if (lives > 0) {
+                    resetAndRespawn();
+                } else {
+                    gameOver = true;
+                    showGameOverScreen('died');
+                }
+            }
+        });
+
+        notRelevantBtn.addEventListener('click', () => {
+            if (!notRelevantBtn.disabled) {
+                walletBalance += REWARD;
+                updateWallet();
+                showNotification(REWARD, walletBalance);
+                closeAdPopup();
+
+                // Incrementar contador de avaliações
+                reviewsCompleted++;
+                localStorage.setItem('reviewsCompleted', reviewsCompleted);
+                console.log(`[Reviews] Completed ${reviewsCompleted}/${MAX_REVIEWS} reviews`);
+
+                // Verificar se atingiu o limite de avaliações
+                if (reviewsCompleted >= MAX_REVIEWS) {
+                    console.log('[Reviews] Max reviews reached, showing game over screen');
+                    gameOver = true;
+                    setTimeout(() => {
+                        showGameOverScreen();
+                    }, 500); // Pequeno delay para suavizar a transição
+                }
+            }
+        });
+
+        relevantBtn.addEventListener('click', () => {
+            if (!relevantBtn.disabled) {
+                walletBalance += REWARD;
+                updateWallet();
+                showNotification(REWARD, walletBalance);
+                closeAdPopup();
+
+                // Incrementar contador de avaliações
+                reviewsCompleted++;
+                localStorage.setItem('reviewsCompleted', reviewsCompleted);
+                console.log(`[Reviews] Completed ${reviewsCompleted}/${MAX_REVIEWS} reviews`);
+
+                // Verificar se atingiu o limite de avaliações
+                if (reviewsCompleted >= MAX_REVIEWS) {
+                    console.log('[Reviews] Max reviews reached, showing game over screen');
+                    gameOver = true;
+                    setTimeout(() => {
+                        showGameOverScreen();
+                    }, 500); // Pequeno delay para suavizar a transição
+                }
+            }
+        });
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'ArrowLeft') playerVelX = -MOVE_SPEED;
+            if (e.key === 'ArrowRight') playerVelX = MOVE_SPEED;
+        });
+
+        document.addEventListener('keyup', e => {
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') playerVelX = 0;
+        });
+
+        document.getElementById('watchVideoBtn').addEventListener('click', () => {
+            showLoadingOverlay(1200, () => {
+                window.location.href = window.preserveParams('/video');
+            });
+        });
+
+        // Play Again button - Reset game with full lives
+        document.getElementById('playAgainBtn').addEventListener('click', () => {
+            console.log('[Play Again] Restarting game with full lives');
+
+            // Hide game over screen
+            const gameOverScreen = document.getElementById('gameOverScreen');
+            gameOverScreen.style.display = 'none';
+
+            // Reset game state
+            gameOver = false;
+            paused = false;
+            lives = 5;
+
+            // Reset and respawn
+            resetAndRespawn();
+            updateLives();
+
+            console.log('[Play Again] Game restarted successfully');
+        });
+
+        // =====================================================
+        // LOADING OVERLAY CONTROLLER
+        // =====================================================
+        function showLoadingOverlay(duration = 1200, callback = null) {
+            const overlay = document.getElementById('loadingOverlay');
+            if (!overlay) {
+                console.warn('[Loading] Loading overlay not found');
+                if (typeof callback === 'function') callback();
+                return;
+            }
+
+            console.log(`[Loading] Showing loading overlay for ${duration}ms`);
+            overlay.classList.add('active');
+
+            setTimeout(() => {
+                overlay.classList.remove('active');
+                console.log('[Loading] Loading overlay hidden');
+                if (typeof callback === 'function') callback();
+            }, duration);
+        }
+
+        // =====================================================
+        // REGISTRATION POPUP CONTROLLER
+        // =====================================================
+        function showRegistrationPopup() {
+            const popup = document.getElementById('registrationPopup');
+            if (!popup) {
+                console.warn('[Registration] Registration popup not found');
+                return;
+            }
+
+            console.log('[Registration] Showing registration popup');
+
+            // Update balance in popup
+            const popupBalanceElement = document.getElementById('popupBalance');
+            if (popupBalanceElement) {
+                popupBalanceElement.textContent = `$${walletBalance.toFixed(2)}`;
+            }
+
+            // First set display to flex, then add active class for animation
+            popup.style.display = 'flex';
+
+            // Force reflow to ensure display change takes effect before animation
+            popup.offsetHeight;
+
+            popup.classList.add('active');
+
+            // Pause game if running
+            if (typeof gameRunning !== 'undefined' && gameRunning) {
+                gameRunning = false;
+            }
+
+            // Also pause using the paused variable
+            if (typeof paused !== 'undefined') {
+                paused = true;
+            }
+        }
+
+        function closeRegistrationPopup() {
+            const popup = document.getElementById('registrationPopup');
+            if (!popup) {
+                console.warn('[Registration] Registration popup not found');
+                return;
+            }
+
+            console.log('[Registration] Closing registration popup');
+            popup.classList.remove('active');
+
+            // Resume game and hide popup after animation completes
+            setTimeout(() => {
+                popup.style.display = 'none';
+                if (typeof gameRunning !== 'undefined') {
+                    gameRunning = true;
+                }
+                if (typeof paused !== 'undefined') {
+                    paused = false;
+                }
+            }, 300);
+        }
+
+        // =====================================================
+        // GAME INITIALIZATION (wrapped in startGame function)
+        // =====================================================
+        function startGame() {
+            console.log('[Game] Starting game...');
+
+            initParticles();
+            generatePlatforms();
+
+            const firstPlatform = platforms[0];
+            playerX = firstPlatform.x + firstPlatform.width / 2 - PLAYER_WIDTH / 2;
+            playerY = firstPlatform.y + PLATFORM_HEIGHT;
+            playerVelY = JUMP_FORCE;
+
+            updateLives();
+            updateWallet();
+            updateCoins();
+
+            lastFrameTime = performance.now();
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) {
+                    lastFrameTime = performance.now();
+                }
+            });
+
+            // Inicializar AdQueue
+            AdQueue.init({
+                videosFolder: 'assets/videos/',
+                avatarsFolder: 'assets/avatar/',
+                videoCountFallback: 10,
+                avatarCountFallback: 10,
+                useManifest: true
+            }).then(() => {
+                console.log('[Game] AdQueue initialized successfully');
+            }).catch(err => {
+                console.error('[Game] Failed to initialize AdQueue:', err);
+            });
+
+            requestAnimationFrame(gameLoop);
+
+            // Focus on canvas if it exists
+            const gameCanvas = document.getElementById('game');
+            if (gameCanvas) gameCanvas.focus();
+
+            console.log('[Game] Game started successfully');
+        }
+
+        // =====================================================
+        // GAME INITIALIZATION LOGIC
+        // =====================================================
+        (function initGame() {
+            // Check if user is locked out
+            if (isLocked()) {
+                console.log('[Init] User is locked, showing game over screen with countdown');
+                // Show game over screen immediately with countdown
+                setTimeout(() => {
+                    showGameOverScreen();
+                }, 500);
+                return; // Don't start the game
+            }
+
+            // Check if coming from login (URL parameter)
+            const urlParams = new URLSearchParams(window.location.search);
+            const fromLogin = urlParams.has('fromLogin');
+
+            // Unlock audio on page load
+            document.addEventListener('click', function unlockAudio() {
+                if (typeof sfx !== 'undefined' && sfx.initOnUserGesture) {
+                    sfx.initOnUserGesture();
+                    console.log('[Init] Audio unlocked via sfx.initOnUserGesture()');
+                }
+                document.removeEventListener('click', unlockAudio);
+            }, { once: true });
+
+            if (fromLogin) {
+                // Show loading overlay, then start game
+                console.log('[Init] Coming from login, showing loading overlay...');
+                showLoadingOverlay(1200, () => {
+                    if (typeof startGame === 'function') {
+                        startGame();
+                    } else {
+                        console.warn('[Init] startGame not found; call your game init manually');
+                    }
+                    // Show registration popup after game starts
+                    setTimeout(() => {
+                        showRegistrationPopup();
+                    }, 500);
+                });
+            } else {
+                // Start game immediately
+                console.log('[Init] Starting game immediately...');
+                if (typeof startGame === 'function') {
+                    startGame();
+                } else {
+                    console.warn('[Init] startGame not found; call your game init manually');
+                }
+                // Show registration popup after game starts
+                setTimeout(() => {
+                    showRegistrationPopup();
+                }, 500);
+            }
+
+            console.log('[Init] Game initialization complete');
+        })();
+
+        // =====================================================
+        // BOTTOM SHEET MENU LOGIC
+        // =====================================================
+        (function initBottomSheetMenu() {
+            const hamburgerBtn = document.getElementById('hamburgerBtn');
+            const bottomSheet = document.getElementById('bottomSheet');
+            const menuOverlay = document.getElementById('menuOverlay');
+            const menuItems = document.querySelectorAll('.bottom-sheet-item');
+            const adModal = document.getElementById('adModal');
+
+            if (!hamburgerBtn || !bottomSheet || !menuOverlay) {
+                console.warn('[Menu] Bottom sheet menu elements not found');
+                return;
+            }
+
+            let isMenuOpen = false;
+            let wasPausedBeforeMenu = false;
+
+            // Open menu
+            function openMenu() {
+                if (isMenuOpen) return;
+
+                isMenuOpen = true;
+
+                // Save current pause state and pause game
+                wasPausedBeforeMenu = paused;
+                if (!paused) {
+                    paused = true;
+                    console.log('[Menu] Game paused');
+                }
+
+                // Show overlay and bottom sheet
+                menuOverlay.classList.add('active');
+                bottomSheet.classList.add('active');
+                hamburgerBtn.classList.add('open');
+
+                console.log('[Menu] Bottom sheet opened');
+            }
+
+            // Close menu
+            function closeMenu() {
+                if (!isMenuOpen) return;
+
+                isMenuOpen = false;
+
+                // Hide overlay and bottom sheet
+                menuOverlay.classList.remove('active');
+                bottomSheet.classList.remove('active');
+                hamburgerBtn.classList.remove('open');
+
+                // Resume game if it wasn't paused before
+                if (!wasPausedBeforeMenu) {
+                    paused = false;
+                    console.log('[Menu] Game resumed');
+                }
+
+                console.log('[Menu] Bottom sheet closed');
+            }
+
+            // Toggle menu
+            function toggleMenu(event) {
+                event.stopPropagation();
+                if (isMenuOpen) {
+                    closeMenu();
+                } else {
+                    openMenu();
+                }
+            }
+
+            // Handle menu item click
+            function handleMenuItemClick(event) {
+                event.preventDefault();
+                const path = event.currentTarget.getAttribute('data-path');
+
+                closeMenu();
+
+                console.log('[Menu] Navigating to:', path);
+
+                // Show loading overlay and navigate
+                showLoadingOverlay(1200, () => {
+                    window.location.href = window.preserveParams(path);
+                });
+            }
+
+            // Hide menu when ad modal is shown
+            function checkAdModalVisibility() {
+                if (adModal) {
+                    const isAdVisible = adModal.style.display === 'flex';
+                    if (isAdVisible) {
+                        hamburgerBtn.style.display = 'none';
+                        closeMenu();
+                    } else {
+                        hamburgerBtn.style.display = 'flex';
+                    }
+                }
+            }
+
+            // Observe ad modal changes
+            if (adModal) {
+                const observer = new MutationObserver(checkAdModalVisibility);
+                observer.observe(adModal, {
+                    attributes: true,
+                    attributeFilter: ['style']
+                });
+                // Initial check
+                checkAdModalVisibility();
+            }
+
+            // Add event listeners
+            hamburgerBtn.addEventListener('click', toggleMenu);
+
+            // Close menu when clicking overlay
+            menuOverlay.addEventListener('click', closeMenu);
+
+            // Add click handlers to menu items
+            menuItems.forEach(item => {
+                item.addEventListener('click', handleMenuItemClick);
+            });
+
+            // Prevent menu from closing when clicking inside bottom sheet
+            bottomSheet.addEventListener('click', function(event) {
+                event.stopPropagation();
+            });
+
+            console.log('[Menu] Bottom sheet menu initialized');
+        })();
+
+        // =====================================================
+        // REGISTRATION POPUP EVENT LISTENERS
+        // =====================================================
+        (function initRegistrationPopup() {
+            const finishBtn = document.getElementById('finishRegistrationBtn');
+            const laterBtn = document.getElementById('doLaterBtn');
+
+            if (!finishBtn || !laterBtn) {
+                console.warn('[Registration] Registration popup buttons not found');
+                return;
+            }
+
+            // Finish Registration button - redirect to myprofile with loading overlay
+            finishBtn.addEventListener('click', () => {
+                console.log('[Registration] Finish Registration clicked');
+                closeRegistrationPopup();
+
+                setTimeout(() => {
+                    showLoadingOverlay(5000, () => {
+                        window.location.href = window.preserveParams('/myprofile');
+                    });
+                }, 300);
+            });
+
+            // Do this later button - just close the popup
+            laterBtn.addEventListener('click', () => {
+                console.log('[Registration] Do this later clicked');
+                closeRegistrationPopup();
+            });
+
+            console.log('[Registration] Registration popup initialized');
+        })();
+    </script>
+</body>
+</html>
